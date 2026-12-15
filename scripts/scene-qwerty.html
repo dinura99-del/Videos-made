@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #0F1115;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  /* Crisp hairline progress bar */
+  #prog-track {
+    position: absolute;
+    top: 68px;
+    left: 84px;
+    right: 84px;
+    height: 5px;
+    background: #F1F5F9;
+    border-radius: 99px;
+    z-index: 40;
+    overflow: hidden;
+  }
+  #prog-fill {
+    height: 100%;
+    width: 0%;
+    background: #0F1115;
+    border-radius: 99px;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .art-stage {
+    position: absolute;
+    top: 108px;
+    left: 0;
+    width: 1080px;
+    height: 915px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1400px;
+    transform-style: preserve-3d;
+  }
+
+  /* YouTube Shorts Safe-Zone Kinetic Captions (y = 1060..1310, bottom 30% completely clear) */
+  .cap-stage {
+    position: absolute;
+    top: 1062px;
+    left: 68px;
+    width: 944px;
+    height: 250px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .cap-beat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    will-change: transform, opacity;
+  }
+
+  .cap-row {
+    font-family: 'Inter', sans-serif;
+    font-size: 56px;
+    line-height: 1.18;
+    letter-spacing: -0.036em;
+    font-weight: 600;
+    color: #0F1115;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+
+  .cw {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .cw.b { font-weight: 800; color: #0F1115; }
+  .cw.blue { font-weight: 800; color: #2563EB; }
+  .cw.muted { font-weight: 600; color: #64748B; }
+
+  .pm-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+
+  .pm-mask {
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ==================== ACT 1: 3D FLY-OVER KEYBOARD DECK ==================== */
+  .deck-3d {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 36px 40px 42px;
+    border-radius: 48px;
+    background: #F8FAFC;
+    box-shadow:
+      0 42px 90px -24px rgba(15, 17, 21, 0.16),
+      0 12px 0 #E2E8F0,
+      inset 0 2px 0 #FFFFFF;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .k-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    transform-style: preserve-3d;
+  }
+  .k3d {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    background: #FFFFFF;
+    color: #0F1115;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    box-shadow:
+      0 8px 0 #E2E8F0,
+      0 14px 24px -10px rgba(15, 17, 21, 0.12),
+      inset 0 2px 0 #FFFFFF;
+    transform-style: preserve-3d;
+    will-change: transform, background-color, color, opacity;
+  }
+  .k3d-sub {
+    width: 100px;
+    height: 100px;
+    border-radius: 24px;
+    font-size: 40px;
+    font-weight: 700;
+    color: #64748B;
+    box-shadow:
+      0 7px 0 #E2E8F0,
+      0 10px 18px -8px rgba(15, 17, 21, 0.08);
+  }
+
+  /* Flipping QWERTY Carousel Tiles */
+  .flip-card {
+    position: relative;
+    width: 132px;
+    height: 152px;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  .flip-face {
+    position: absolute;
+    inset: 0;
+    border-radius: 32px;
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 74px;
+    font-weight: 900;
+    letter-spacing: -0.04em;
+  }
+  .flip-front {
+    background: #0F1115;
+    color: #FFFFFF;
+    box-shadow: 0 24px 44px -16px rgba(15, 17, 21, 0.30);
+  }
+  .flip-back {
+    background: #2563EB;
+    color: #FFFFFF;
+    transform: rotateY(180deg);
+    box-shadow: 0 24px 44px -16px rgba(37, 99, 235, 0.42);
+  }
+
+  /* ==================== ACT 2: SCULPTURAL ROTARY BRAUN SPEEDOMETER ==================== */
+  .dial-shell {
+    position: relative;
+    width: 560px;
+    height: 560px;
+    border-radius: 999px;
+    background: #F8FAFC;
+    box-shadow:
+      0 38px 80px -28px rgba(15, 17, 21, 0.14),
+      inset 0 4px 0 #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .dial-ring {
+    position: absolute;
+    inset: 30px;
+    border-radius: 999px;
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 34px), #000 calc(100% - 32px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 34px), #000 calc(100% - 32px));
+  }
+  .dial-needle-pivot {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    will-change: transform;
+  }
+  .dial-needle {
+    position: absolute;
+    top: 44px;
+    width: 18px;
+    height: 158px;
+    border-radius: 99px;
+    background: #2563EB;
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.40);
+  }
+  .dial-core {
+    position: relative;
+    z-index: 4;
+    width: 340px;
+    height: 340px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    box-shadow: 0 18px 40px -16px rgba(15, 17, 21, 0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .back-char {
+    display: inline-block;
+    font-size: 132px;
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    color: #2563EB;
+    will-change: transform, opacity;
+  }
+
+  /* ==================== ACT 3: MECHANICAL SPLIT-FLAP CLOCK + ROUND KEYS ==================== */
+  .flap-wrap {
+    display: flex;
+    gap: 18px;
+    perspective: 900px;
+  }
+  .flap-card {
+    position: relative;
+    width: 162px;
+    height: 210px;
+    border-radius: 30px;
+    background: #0F1115;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 128px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+    box-shadow: 0 26px 48px -18px rgba(15, 17, 21, 0.28);
+    overflow: hidden;
+    will-change: transform;
+  }
+  .flap-split-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    z-index: 5;
+  }
+  .round-key {
+    width: 112px;
+    height: 112px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #0F1115;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 800;
+    box-shadow:
+      0 10px 0 #CBD5E1,
+      0 20px 32px -12px rgba(15, 17, 21, 0.16),
+      inset 0 0 0 8px #F1F5F9;
+    will-change: transform, background-color, color;
+  }
+
+  /* ==================== ACT 4: ULTRA-CLEAN 2-STRIKER MECHANISM (ZERO CROSSING) ==================== */
+  .paper-clean {
+    position: relative;
+    width: 680px;
+    height: 164px;
+    border-radius: 36px;
+    background: #F8FAFC;
+    box-shadow:
+      0 26px 54px -22px rgba(15, 17, 21, 0.10),
+      inset 0 2px 0 #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    overflow: hidden;
+    will-change: transform;
+  }
+  .mech-stage {
+    position: relative;
+    width: 720px;
+    height: 360px;
+    margin-top: 26px;
+  }
+  .striker-arm {
+    position: absolute;
+    top: 44px;
+    width: 84px;
+    height: 236px;
+    border-radius: 42px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0 18px;
+    transform-origin: center 204px;
+    will-change: transform, box-shadow;
+  }
+  .striker-left {
+    left: 222px;
+    background: #0F1115;
+    color: #FFFFFF;
+    box-shadow: 0 24px 44px -16px rgba(15, 17, 21, 0.28);
+  }
+  .striker-right {
+    left: 414px;
+    background: #2563EB;
+    color: #FFFFFF;
+    box-shadow: 0 24px 44px -16px rgba(37, 99, 235, 0.36);
+  }
+  .striker-letter {
+    font-size: 42px;
+    font-weight: 900;
+    letter-spacing: -0.03em;
+    line-height: 1;
+  }
+  .striker-pivot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.32);
+  }
+  .impact-ring {
+    position: absolute;
+    left: 50%;
+    top: 66px;
+    width: 196px;
+    height: 196px;
+    margin-left: -98px;
+    margin-top: -98px;
+    border-radius: 999px;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.28) 0%, rgba(37, 99, 235, 0) 70%);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* ==================== ACT 5: 12-TILE MAGNETIC REPULSION GRID ==================== */
+  .mag-grid-stage {
+    position: relative;
+    width: 900px;
+    height: 440px;
+  }
+  .mag-tile {
+    position: absolute;
+    width: 128px;
+    height: 128px;
+    border-radius: 32px;
+    background: #F4F6F9;
+    color: #0F1115;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    box-shadow:
+      0 10px 0 #E2E8F0,
+      0 22px 40px -16px rgba(15, 17, 21, 0.14),
+      inset 0 2px 0 #FFFFFF;
+    will-change: transform, background-color, color, box-shadow;
+  }
+
+  /* ==================== ACT 6: LIVE TYPING SHEET + ALTERNATING HANDS ==================== */
+  .live-doc {
+    width: 780px;
+    height: 230px;
+    border-radius: 40px;
+    background: #F8FAFC;
+    box-shadow:
+      0 30px 64px -24px rgba(15, 17, 21, 0.12),
+      inset 0 2px 0 #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 44px;
+    will-change: transform, opacity;
+  }
+  .caret {
+    width: 10px;
+    height: 108px;
+    border-radius: 99px;
+    background: #2563EB;
+    margin-left: 8px;
+  }
+
+  /* ==================== ACT 7: 3D LIQUID GLASS PHONE + POPUP KEYCAPS ==================== */
+  .glass-phone {
+    position: relative;
+    width: 820px;
+    height: 410px;
+    border-radius: 56px;
+    background: linear-gradient(140deg, rgba(248, 250, 252, 0.98) 0%, rgba(219, 234, 254, 0.55) 100%);
+    box-shadow:
+      0 48px 96px -28px rgba(37, 99, 235, 0.22),
+      0 18px 0 rgba(226, 232, 240, 0.9),
+      inset 0 3px 0 #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform, opacity;
+  }
+  .glass-sheen {
+    position: absolute;
+    top: -120px;
+    bottom: -120px;
+    width: 240px;
+    background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
+    transform: rotate(22deg);
+    pointer-events: none;
+    will-change: transform;
+  }
+  .ios-key {
+    position: relative;
+    width: 112px;
+    height: 126px;
+    border-radius: 26px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0F1115;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: 800;
+    box-shadow: 0 12px 24px -10px rgba(15, 17, 21, 0.12);
+    will-change: transform, background-color, color;
+  }
+  .ios-pop {
+    position: absolute;
+    top: -102px;
+    width: 116px;
+    height: 108px;
+    border-radius: 28px;
+    background: #2563EB;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+    font-weight: 900;
+    box-shadow: 0 22px 42px -12px rgba(37, 99, 235, 0.48);
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog-track"><div id="prog-fill"></div></div>
+  <div id="scenes-root"></div>
+</div>
+
+<script>
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const norm = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const easeOutExpo = (x) => (x >= 1 ? 1 : x <= 0 ? 0 : 1 - Math.pow(2, -10 * x));
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+// Prompt-Motion damped spring (crisp mechanical responsiveness, tiny controlled settle)
+function spring(x, damping = 0.72, freq = 10.2) {
+  const t = clamp(x, 0, 1);
+  if (t <= 0) return 0;
+  if (t >= 1) return 1;
+  const decay = Math.exp(-damping * freq * t);
+  const w = freq * Math.sqrt(Math.max(0.01, 1 - damping * damping));
+  return 1 - decay * (Math.cos(w * t) + (damping * freq / w) * Math.sin(w * t));
+}
+
+function rgbLerp(c1, c2, t) {
+  const k = clamp(t);
+  return `rgb(${Math.round(lerp(c1[0], c2[0], k))},${Math.round(lerp(c1[1], c2[1], k))},${Math.round(lerp(c1[2], c2[2], k))})`;
+}
+
+function buildWords(start, end, tokens) {
+  const weights = tokens.map(tk => Math.max(1.2, Math.sqrt((tk.text || '').replace(/[^a-zA-Z0-9]/g, '').length || 2)));
+  const total = weights.reduce((s, w) => s + w, 0);
+  let cur = start;
+  const span = Math.max(0.18, end - start - 0.04);
+  return tokens.map((tk, i) => {
+    const dur = (weights[i] / total) * span;
+    const item = { ...tk, t: cur, dur };
+    cur += dur;
+    return item;
+  });
+}
+
+function renderBeatsHTML(id, beats) {
+  return beats.map((beat, bi) => `
+    <div id="${id}-b-${bi}" class="cap-beat" style="opacity:0;">
+      ${beat.rows.map((row, ri) => `
+        <div class="cap-row">
+          ${row.map((w, wi) => `<span id="${id}-w-${bi}-${ri}-${wi}" class="cw ${w.s || ''}">${w.text}</span>`).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function animateBeats(t, id, beats) {
+  beats.forEach((beat, bi) => {
+    const el = document.getElementById(`${id}-b-${bi}`);
+    if (!el) return;
+    const enter = easeOutExpo(norm(t, beat.start - 0.12, beat.start + 0.14));
+    const exit = beat.end !== undefined ? 1 - easeInOutCubic(norm(t, beat.end - 0.12, beat.end + 0.10)) : 1;
+    const op = clamp(enter * exit);
+    el.style.opacity = op.toFixed(3);
+    if (op <= 0.01) {
+      el.style.visibility = 'hidden';
+      return;
+    }
+    el.style.visibility = 'visible';
+    const yShift = lerp(16, 0, enter) + (beat.end !== undefined ? lerp(0, -14, 1 - exit) : 0);
+    el.style.transform = `translateY(${yShift.toFixed(1)}px)`;
+
+    beat.rows.forEach((row, ri) => {
+      row.forEach((w, wi) => {
+        const wEl = document.getElementById(`${id}-w-${bi}-${ri}-${wi}`);
+        if (!wEl) return;
+        const wp = easeOutCubic(norm(t, w.t - 0.04, w.t + 0.14));
+        wEl.style.opacity = lerp(0.24, 1, wp).toFixed(3);
+        wEl.style.transform = `translateY(${lerp(9, 0, wp).toFixed(1)}px) scale(${lerp(0.95, 1, wp).toFixed(3)})`;
+      });
+    });
+  });
+}
+
+// ==================== 7 HIGH-RETENTION PROMPT-MOTION ACTS (ZERO REUSED MOTIFS, 100% INTER, ZERO SMALL BADGES) ====================
+const SCENES = [
+  // ACT 1 (0.00 - 8.45): 3D Isometric Keyboard Fly-Over -> Domino Collapse into 3D Flipping QWERTY Carousel
+  {
+    id: 's1', start: 0.00, end: 8.45,
+    beats: [
+      { start: 0.02, end: 4.15, rows: [
+        buildWords(0.05, 2.05, [{ text: "You've" }, { text: 'typed' }, { text: 'on' }, { text: 'this' }, { text: 'exact', s: 'blue' }]),
+        buildWords(2.10, 3.92, [{ text: 'keyboard', s: 'b' }, { text: 'layout' }, { text: 'your' }, { text: 'entire' }, { text: 'life,' }])
+      ]},
+      { start: 4.25, end: 8.42, rows: [
+        buildWords(4.28, 6.20, [{ text: 'and' }, { text: 'almost' }, { text: 'everyone' }, { text: 'believes' }]),
+        buildWords(6.24, 8.20, [{ text: 'the' }, { text: 'wrong', s: 'blue' }, { text: 'story' }, { text: 'about' }, { text: 'why.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: 3D Studio Fly-Over Keyboard Slab (rotates smoothly from 52deg isometric tilt to overhead!) -->
+        <div id="s1-phA" class="pm-layer">
+          <div id="s1-deck" class="deck-3d">
+            <div class="k-row">
+              <div id="s1-q0" class="k3d">Q</div>
+              <div id="s1-q1" class="k3d">W</div>
+              <div id="s1-q2" class="k3d">E</div>
+              <div id="s1-q3" class="k3d">R</div>
+              <div id="s1-q4" class="k3d">T</div>
+              <div id="s1-q5" class="k3d">Y</div>
+            </div>
+            <div id="s1-row2" class="k-row" style="margin-left:34px;">
+              <div id="s1-a0" class="k3d k3d-sub">A</div>
+              <div id="s1-a1" class="k3d k3d-sub">S</div>
+              <div id="s1-a2" class="k3d k3d-sub">D</div>
+              <div id="s1-a3" class="k3d k3d-sub">F</div>
+              <div id="s1-a4" class="k3d k3d-sub">G</div>
+              <div id="s1-a5" class="k3d k3d-sub">H</div>
+            </div>
+            <div id="s1-row3" class="k-row" style="margin-left:64px;">
+              <div id="s1-z0" class="k3d k3d-sub">Z</div>
+              <div id="s1-z1" class="k3d k3d-sub">X</div>
+              <div id="s1-z2" class="k3d k3d-sub">C</div>
+              <div id="s1-z3" class="k3d k3d-sub">V</div>
+              <div id="s1-z4" class="k3d k3d-sub">B</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase B: 3D Kinetic Flipping QWERTY Carousel (Q W E R T Y flip to ? ? ? in 3D space!) -->
+        <div id="s1-phB" class="pm-layer" style="opacity:0;">
+          <div id="s1-cards" style="display:flex;gap:16px;perspective:1200px;">
+            ${['Q','W','E','R','T','Y'].map((ch, idx) => `
+              <div id="s1-fc-${idx}" class="flip-card">
+                <div class="flip-face flip-front">${ch}</div>
+                <div class="flip-face flip-back">?</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      // Smooth continuous 3D camera fly-over: starts tilted low (50deg X, -16deg Z), rises overhead by t=3.8s
+      const fly = easeOutExpo(norm(t, 0.0, 3.6));
+      const exitMorph = easeInOutCubic(norm(t, 4.05, 4.65));
+
+      const deck = document.getElementById('s1-deck');
+      const rotX = lerp(52, 10, fly) + exitMorph * 38;
+      const rotZ = lerp(-18, 0, fly) - exitMorph * 8;
+      const sc = lerp(1.16, 0.96, fly) * lerp(1, 0.78, exitMorph);
+      deck.style.transform = `translateY(${lerp(55, 0, fly) - exitMorph * 90}px) rotateX(${rotX.toFixed(1)}deg) rotateZ(${rotZ.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+      document.getElementById('s1-phA').style.opacity = (1 - exitMorph).toFixed(3);
+
+      // Multi-row energetic live typing sequence (keeps every 0.28s alive!)
+      const taps = [
+        { id: 's1-q0', at: 0.25 }, { id: 's1-a3', at: 0.52 }, { id: 's1-q2', at: 0.78 },
+        { id: 's1-q4', at: 1.05 }, { id: 's1-a1', at: 1.32 }, { id: 's1-q1', at: 1.58 },
+        { id: 's1-z2', at: 1.85 }, { id: 's1-q3', at: 2.12 }, { id: 's1-a4', at: 2.38 },
+        { id: 's1-q5', at: 2.65 }, { id: 's1-q0', at: 2.95 }, { id: 's1-q1', at: 3.12 },
+        { id: 's1-q2', at: 3.28 }, { id: 's1-q3', at: 3.44 }, { id: 's1-q4', at: 3.60 },
+        { id: 's1-q5', at: 3.76 }
+      ];
+      const allIds = [
+        's1-q0','s1-q1','s1-q2','s1-q3','s1-q4','s1-q5',
+        's1-a0','s1-a1','s1-a2','s1-a3','s1-a4','s1-a5',
+        's1-z0','s1-z1','s1-z2','s1-z3','s1-z4'
+      ];
+      const pressMap = {};
+      allIds.forEach(id => pressMap[id] = 0);
+      taps.forEach(tp => {
+        const dt = t - tp.at;
+        if (dt >= 0 && dt <= 0.55) {
+          const hit = Math.exp(-dt * 6.5) * Math.sin(clamp(dt / 0.11) * Math.PI);
+          const hold = clamp(1 - (dt - 0.06) / 0.48) * clamp(dt / 0.05);
+          pressMap[tp.id] = Math.max(pressMap[tp.id], hit, hold);
+        }
+      });
+
+      allIds.forEach(id => {
+        const el = document.getElementById(id);
+        const p = pressMap[id];
+        const isTop = id.startsWith('s1-q');
+        el.style.transform = `translateY(${(p * 11).toFixed(1)}px) scale(${lerp(1, 0.92, p).toFixed(3)})`;
+        el.style.background = rgbLerp([255, 255, 255], [37, 99, 235], p);
+        el.style.color = p > 0.42 ? '#FFFFFF' : (isTop ? '#0F1115' : '#64748B');
+      });
+
+      // Phase B: 6 bold 3D cards spring up, then flip in a hypnotic wave Q W E R T Y -> ? ? ? ? ? ? -> back!
+      const phB = document.getElementById('s1-phB');
+      phB.style.opacity = exitMorph.toFixed(3);
+      for (let i = 0; i < 6; i++) {
+        const card = document.getElementById(`s1-fc-${i}`);
+        const intro = spring(norm(t, 4.25 + i * 0.07, 4.95 + i * 0.07), 0.72, 10.0);
+        // Flip to Cobalt "?" when narrator says "the wrong story" (~5.6s..7.0s), then wave-flip back to QWERTY!
+        const flip1 = easeInOutCubic(norm(t, 5.55 + i * 0.11, 6.18 + i * 0.11));
+        const flip2 = easeInOutCubic(norm(t, 7.15 + i * 0.09, 7.75 + i * 0.09));
+        const deg = flip1 * 180 + flip2 * 180;
+        const floatY = Math.sin(t * 3.4 + i * 0.7) * 9;
+        card.style.transform = `translateY(${(lerp(120, 0, intro) + floatY).toFixed(1)}px) scale(${lerp(0.6, 1, intro).toFixed(3)}) rotateY(${deg.toFixed(1)}deg)`;
+      }
+    }
+  },
+
+  // ACT 2 (8.45 - 14.30): Sculptural Braun Rotary Speedometer Dial -> Violent 180° Whip-Rewind into Letter-Flipping "Backwards."
+  {
+    id: 's2', start: 8.45, end: 14.30,
+    beats: [
+      { start: 8.55, end: 12.65, rows: [
+        buildWords(8.62, 10.50, [{ text: 'The' }, { text: 'popular' }, { text: 'myth', s: 'muted' }, { text: 'says' }, { text: 'QWERTY', s: 'b' }]),
+        buildWords(10.54, 12.42, [{ text: 'was' }, { text: 'designed' }, { text: 'to' }, { text: 'slow', s: 'blue' }, { text: 'typists' }, { text: 'down.' }])
+      ]},
+      { start: 12.82, end: 14.28, rows: [
+        buildWords(12.90, 14.02, [{ text: "That's" }, { text: 'backwards.', s: 'blue' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Tactile Circular Rotary Gauge (ZERO pill switches!) -->
+        <div id="s2-phA" class="pm-layer">
+          <div id="s2-dial" class="dial-shell">
+            <div id="s2-ring" class="dial-ring"></div>
+            <div id="s2-needle" class="dial-needle-pivot" style="transform:rotate(110deg);">
+              <div class="dial-needle"></div>
+            </div>
+            <div class="dial-core">
+              <div id="s2-num" style="font-size:154px;font-weight:900;letter-spacing:-0.06em;line-height:0.9;font-variant-numeric:tabular-nums;color:#0F1115;">95</div>
+              <div style="font-size:40px;font-weight:800;letter-spacing:-0.02em;color:#64748B;margin-top:8px;">WPM</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase B: Individual Letter 3D Reversal Slam "Backwards." -->
+        <div id="s2-phB" class="pm-layer" style="opacity:0;">
+          <div style="display:flex;align-items:center;justify-content:center;perspective:1100px;">
+            ${'Backwards.'.split('').map((c, idx) => `<span id="s2-bc-${idx}" class="back-char">${c}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 8.45;
+      const enter = spring(norm(lt, 0.0, 0.72), 0.74, 9.5);
+      // Gauge revs high (95 WPM), then slams on the brakes down to 18 WPM as myth says "slow typists down"
+      const brake = easeInOutCubic(norm(lt, 1.55, 3.65));
+      // At lt = 4.28 ("That's backwards"), needle whips back + dial 3D-flips out!
+      const whip = easeInOutCubic(norm(lt, 4.18, 4.65));
+
+      const wpm = Math.round(lerp(95, 18, brake));
+      const angle = lerp(112, -112, brake) + whip * 240;
+      const arcDeg = clamp(lerp(290, 58, brake), 20, 320);
+
+      document.getElementById('s2-num').textContent = String(wpm);
+      document.getElementById('s2-needle').style.transform = `rotate(${angle.toFixed(1)}deg)`;
+      document.getElementById('s2-ring').style.background = `conic-gradient(from 215deg, #2563EB 0deg ${arcDeg.toFixed(1)}deg, #E2E8F0 ${arcDeg.toFixed(1)}deg 360deg)`;
+
+      const dial = document.getElementById('s2-dial');
+      dial.style.transform = `scale(${(lerp(0.74, 1, enter) * lerp(1, 0.68, whip)).toFixed(3)}) rotateX(${(whip * 88).toFixed(1)}deg)`;
+      document.getElementById('s2-phA').style.opacity = (clamp(enter * 1.8) * (1 - whip)).toFixed(3);
+
+      // Phase B: Each letter of "Backwards." physically flips from mirrored (-180deg Y) to crisp forward (0deg) in a rapid whip-cascade!
+      document.getElementById('s2-phB').style.opacity = whip.toFixed(3);
+      for (let i = 0; i < 10; i++) {
+        const sp = spring(norm(lt, 4.24 + i * 0.055, 4.92 + i * 0.055), 0.68, 11.0);
+        const ch = document.getElementById(`s2-bc-${i}`);
+        ch.style.transform = `rotateY(${lerp(180, 0, sp).toFixed(1)}deg) translateY(${lerp(60, 0, sp).toFixed(1)}px) scale(${lerp(0.75, 1, sp).toFixed(3)})`;
+        ch.style.opacity = clamp(sp * 1.6).toFixed(3);
+      }
+    }
+  },
+
+  // ACT 3 (14.30 - 20.85): 3D Split-Flap Mechanical Year Flip (1860 -> 1868) + Conveyor Round Keys -> 3D Trapdoor Hood Opening Inside!
+  {
+    id: 's3', start: 14.30, end: 20.85,
+    beats: [
+      { start: 14.40, end: 19.25, rows: [
+        buildWords(14.45, 16.05, [{ text: 'In' }, { text: 'the' }, { text: 'late' }, { text: '1860s,', s: 'blue' }]),
+        buildWords(16.10, 19.12, [{ text: 'typewriters' }, { text: 'started' }, { text: 'with' }, { text: 'an' }, { text: 'alphabetical', s: 'b' }, { text: 'layout.' }])
+      ]},
+      { start: 19.42, end: 20.82, rows: [
+        buildWords(19.48, 20.76, [{ text: 'But' }, { text: 'inside', s: 'blue' }, { text: 'the' }, { text: 'machine,' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <div id="s3-hood" class="pm-layer" style="gap:54px;transform-origin:center 160px;">
+          <!-- Mechanical Split-Flap Digit Clock: 1 8 6 8 -->
+          <div class="flap-wrap">
+            <div id="s3-d0" class="flap-card"><span>1</span><div class="flap-split-line"></div></div>
+            <div id="s3-d1" class="flap-card"><span>8</span><div class="flap-split-line"></div></div>
+            <div id="s3-d2" class="flap-card"><span>6</span><div class="flap-split-line"></div></div>
+            <div id="s3-d3" class="flap-card" style="background:#2563EB;"><span id="s3-last-num">0</span><div class="flap-split-line"></div></div>
+          </div>
+
+          <!-- Marching Alphabetical Round Typewriter Keys (A B C D E F G) -->
+          <div id="s3-belt" style="display:flex;gap:18px;">
+            ${['A','B','C','D','E','F','G'].map((ch, idx) => `<div id="s3-rk-${idx}" class="round-key">${ch}</div>`).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 14.30;
+      const enter = spring(norm(lt, 0.0, 0.72), 0.74, 9.5);
+
+      // Last digit physically flips through 0 -> 2 -> 4 -> 6 -> 8 on a hinge!
+      const stepProg = clamp(norm(lt, 0.30, 1.85));
+      const steps = ['0','2','4','6','8'];
+      const stepFloat = stepProg * (steps.length - 1);
+      const stepIdx = Math.min(steps.length - 1, Math.floor(stepFloat));
+      const subFrac = stepFloat - Math.floor(stepFloat);
+      const flipKick = stepProg < 1 ? Math.sin(subFrac * Math.PI) * -32 : 0;
+
+      document.getElementById('s3-last-num').textContent = steps[stepIdx];
+      document.getElementById('s3-d3').style.transform = `rotateX(${flipKick.toFixed(1)}deg)`;
+
+      // Staggered card pop
+      for (let i = 0; i < 4; i++) {
+        const dp = spring(norm(lt, i * 0.07, 0.65 + i * 0.07), 0.74, 10.0);
+        const card = document.getElementById(`s3-d${i}`);
+        const extra = i === 3 ? flipKick : 0;
+        card.style.transform = `translateY(${lerp(80, 0, dp).toFixed(1)}px) rotateX(${(lerp(-35, 0, dp) + extra).toFixed(1)}deg)`;
+        card.style.opacity = clamp(dp * 1.6).toFixed(3);
+      }
+
+      // Conveyor belt slides smoothly right-to-left as keys bounce & light up A->B->C->D->E->F->G
+      const beltSlide = easeOutExpo(norm(lt, 1.35, 2.55));
+      document.getElementById('s3-belt').style.transform = `translateX(${lerp(280, 0, beltSlide).toFixed(1)}px)`;
+
+      for (let i = 0; i < 7; i++) {
+        const waveAt = 2.15 + i * 0.34;
+        const dt = lt - waveAt;
+        const hit = dt >= 0 && dt <= 0.48 ? Math.sin(clamp(dt / 0.14) * Math.PI) * Math.exp(-dt * 4.2) : 0;
+        const lit = dt >= 0 ? clamp(1 - dt / 0.45) * clamp(dt / 0.05) : 0;
+        const rk = document.getElementById(`s3-rk-${i}`);
+        rk.style.transform = `translateY(${(hit * 14).toFixed(1)}px) scale(${lerp(1, 1.12, lit).toFixed(3)})`;
+        rk.style.background = rgbLerp([255, 255, 255], [37, 99, 235], lit);
+        rk.style.color = lit > 0.4 ? '#FFFFFF' : '#0F1115';
+      }
+
+      // At lt = 5.10 ("But inside the machine,"), the entire keyboard hood physically hinges OPEN upward in 3D!
+      const hoodOpen = easeInOutCubic(norm(lt, 5.10, 6.45));
+      const hood = document.getElementById('s3-hood');
+      hood.style.transform = `rotateX(${(hoodOpen * 82).toFixed(1)}deg) translateY(${(-hoodOpen * 120).toFixed(1)}px) scale(${lerp(1, 1.24, hoodOpen).toFixed(3)})`;
+      hood.style.opacity = (clamp(enter * 2) * (1 - hoodOpen * 0.95)).toFixed(3);
+    }
+  },
+
+  // ACT 4 (20.85 - 29.15): Ultra-Clean Sculpted 2-Striker Mechanism (Zero Crossing, Clean Shoulder-to-Shoulder Jam!)
+  {
+    id: 's4', start: 20.85, end: 29.15,
+    beats: [
+      { start: 20.92, end: 24.35, rows: [
+        buildWords(20.98, 22.70, [{ text: 'every' }, { text: 'key' }, { text: 'swung' }, { text: 'a' }, { text: 'metal', s: 'b' }, { text: 'arm' }]),
+        buildWords(22.75, 24.22, [{ text: 'up' }, { text: 'to' }, { text: 'hit', s: 'blue' }, { text: 'the' }, { text: 'paper.' }])
+      ]},
+      { start: 24.48, end: 29.10, rows: [
+        buildWords(24.55, 26.60, [{ text: 'Press' }, { text: 'two' }, { text: 'neighboring' }, { text: 'keys' }, { text: 'too' }, { text: 'fast,' }]),
+        buildWords(26.70, 28.95, [{ text: 'and' }, { text: 'the' }, { text: 'arms' }, { text: 'collided', s: 'blue' }, { text: 'and' }, { text: 'jammed.', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <div id="s4-cam" class="pm-layer" style="justify-content:flex-start;padding-top:64px;">
+          <!-- Clean Minimal White Paper Strip -->
+          <div id="s4-paper" class="paper-clean">
+            <span id="s4-p0" style="font-size:88px;font-weight:900;letter-spacing:-0.04em;color:#0F1115;opacity:0;">A</span>
+            <span id="s4-p1" style="font-size:88px;font-weight:900;letter-spacing:-0.04em;color:#2563EB;opacity:0;">B</span>
+            <span id="s4-jam" style="position:absolute;font-size:84px;font-weight:900;letter-spacing:-0.045em;color:#2563EB;opacity:0;">Jammed.</span>
+          </div>
+
+          <!-- Simple, Sculpted 2-Arm Dock (Arms NEVER Cross Each Other) -->
+          <div class="mech-stage">
+            <div id="s4-ring" class="impact-ring"></div>
+
+            <!-- Left Sleek Rounded Striker (A) -->
+            <div id="s4-armL" class="striker-arm striker-left" style="transform:rotate(-42deg);">
+              <span class="striker-letter">A</span>
+              <div class="striker-pivot"></div>
+            </div>
+
+            <!-- Right Sleek Rounded Striker (B) -->
+            <div id="s4-armR" class="striker-arm striker-right" style="transform:rotate(42deg);">
+              <span class="striker-letter">B</span>
+              <div class="striker-pivot"></div>
+            </div>
+
+            <!-- Clean Base Track Dock + Neighboring Keys A & B -->
+            <div style="position:absolute;bottom:-62px;left:0;right:0;display:flex;justify-content:center;gap:92px;">
+              <div id="s4-kL" class="k3d" style="width:124px;height:124px;font-size:50px;">A</div>
+              <div id="s4-kR" class="k3d" style="width:124px;height:124px;font-size:50px;">B</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 20.85;
+
+      // Clean sequential strikes: Left arm (A) swings cleanly up to tap the paper (lt = 0.90..1.90),
+      // then Right arm (B) swings cleanly up to tap the paper (lt = 2.05..3.05).
+      const hitA = norm(lt, 0.85, 1.95);
+      const hitB = norm(lt, 2.05, 3.15);
+      const arcA = hitA > 0 && hitA < 1 ? Math.sin(hitA * Math.PI) : 0;
+      const arcB = hitB > 0 && hitB < 1 ? Math.sin(hitB * Math.PI) : 0;
+
+      // Simultaneous fast press (lt = 4.45..5.25): both arms swing smoothly inward and meet cleanly side-by-side (NO CROSSING!)
+      // Math check: left center x=264, right center x=456 (distance 192px).
+      // Arm width = 84px, length to top = 190px. At +/- 16.5deg, top centers are at 264 + 54 = 318 and 456 - 54 = 402 -> 84px apart = EXACT clean edge-to-edge contact with ZERO overlap/crossing!
+      const rushL = easeOutCubic(norm(lt, 4.45, 5.20));
+      const rushR = easeOutCubic(norm(lt, 4.55, 5.26));
+      const jamT = Math.max(0, lt - 5.22);
+      const bumpVib = jamT > 0 ? Math.sin(jamT * 42) * Math.exp(-jamT * 4.5) * 2.2 : 0;
+
+      let degL = -42;
+      let degR = 42;
+      let liftL = 0;
+      let liftR = 0;
+
+      if (lt < 3.6) {
+        degL = lerp(-42, 4, easeOutCubic(arcA));
+        liftL = -arcA * 46;
+        degR = lerp(42, -4, easeOutCubic(arcB));
+        liftR = -arcB * 46;
+      } else {
+        // Meet cleanly edge-to-edge at +20.5deg / -20.5deg (88.3px center-to-center vs 84px width = 4px crisp kiss, ZERO crossing!)
+        degL = lerp(-42, 20.5, rushL) - Math.abs(bumpVib);
+        degR = lerp(42, -20.5, rushR) + Math.abs(bumpVib);
+        liftL = -rushL * 26;
+        liftR = -rushR * 26;
+      }
+
+      document.getElementById('s4-armL').style.transform = `translateY(${liftL.toFixed(1)}px) rotate(${degL.toFixed(1)}deg)`;
+      document.getElementById('s4-armR').style.transform = `translateY(${liftR.toFixed(1)}px) rotate(${degR.toFixed(1)}deg)`;
+
+      // Subtle tactile paper bump on clean strike
+      const paperBounce = (hitA > 0.40 && hitA < 0.65 ? -8 : 0) + (hitB > 0.40 && hitB < 0.65 ? -8 : 0);
+      document.getElementById('s4-paper').style.transform = `translateY(${paperBounce.toFixed(1)}px)`;
+
+      // Clean letter imprint & immediate crisp swap to "Jammed." on contact (zero overlap!)
+      const abFadeOut = 1 - easeOutCubic(norm(lt, 5.12, 5.32));
+      const jamIn = spring(norm(lt, 5.30, 5.86), 0.76, 9.8);
+      document.getElementById('s4-p0').style.opacity = (easeOutExpo(norm(lt, 1.35, 1.58)) * abFadeOut).toFixed(3);
+      document.getElementById('s4-p1').style.opacity = (easeOutExpo(norm(lt, 2.55, 2.78)) * abFadeOut).toFixed(3);
+      document.getElementById('s4-jam').style.opacity = clamp(jamIn * 1.5).toFixed(3);
+      document.getElementById('s4-jam').style.transform = `scale(${lerp(0.84, 1, jamIn).toFixed(3)})`;
+
+      // Soft Cobalt impact halo right at the clean contact point
+      const ringP = norm(lt, 5.20, 6.25);
+      const ring = document.getElementById('s4-ring');
+      ring.style.opacity = (Math.sin(clamp(ringP) * Math.PI) * 0.9).toFixed(3);
+      ring.style.transform = `scale(${lerp(0.45, 1.75, easeOutExpo(ringP)).toFixed(3)})`;
+
+      // Neighboring base keys physically depress in sync
+      const pKL = lt < 3.6 ? arcA : clamp(rushL * 1.3);
+      const pKR = lt < 3.6 ? arcB : clamp(rushR * 1.3);
+      const kL = document.getElementById('s4-kL');
+      const kR = document.getElementById('s4-kR');
+
+      kL.style.transform = `translateY(${(pKL * 10).toFixed(1)}px) scale(${lerp(1, 0.93, pKL).toFixed(3)})`;
+      kL.style.background = rgbLerp([255, 255, 255], [15, 17, 21], pKL);
+      kL.style.color = pKL > 0.45 ? '#FFFFFF' : '#0F1115';
+
+      kR.style.transform = `translateY(${(pKR * 10).toFixed(1)}px) scale(${lerp(1, 0.93, pKR).toFixed(3)})`;
+      kR.style.background = rgbLerp([255, 255, 255], [37, 99, 235], pKR);
+      kR.style.color = pKR > 0.45 ? '#FFFFFF' : '#0F1115';
+    }
+  },
+
+  // ACT 5 (29.15 - 37.05): Christopher Sholes Magnetic Repulsion 12-Tile Choreography -> QWERTY Locks In!
+  {
+    id: 's5', start: 29.15, end: 37.05,
+    beats: [
+      { start: 29.30, end: 33.75, rows: [
+        buildWords(29.38, 31.45, [{ text: 'So' }, { text: 'Christopher' }, { text: 'Sholes', s: 'blue' }]),
+        buildWords(31.50, 33.62, [{ text: 'spent' }, { text: 'years' }, { text: 'rearranging', s: 'b' }, { text: 'the' }, { text: 'letters,' }])
+      ]},
+      { start: 33.88, end: 36.98, rows: [
+        buildWords(33.96, 35.42, [{ text: 'separating', s: 'blue' }, { text: 'common' }, { text: 'pairs' }]),
+        buildWords(35.46, 36.88, [{ text: 'so' }, { text: 'the' }, { text: 'arms' }, { text: "wouldn't" }, { text: 'tangle.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Bold Name Masked Sweep (lt = 0..2.1s), smoothly shrinks up into the top while 12-tile choreography explodes live! -->
+        <div class="pm-layer" style="gap:34px;">
+          <div id="s5-name-box" style="display:flex;gap:22px;align-items:baseline;">
+            <span style="font-size:84px;font-weight:900;letter-spacing:-0.045em;color:#0F1115;">Christopher</span>
+            <span style="font-size:84px;font-weight:900;letter-spacing:-0.045em;color:#2563EB;">Sholes</span>
+          </div>
+
+          <div class="mag-grid-stage">
+            ${['Q','W','E','R','T','Y','A','S','D','F','G','H'].map((ch, idx) => `
+              <div id="s5-m-${idx}" class="mag-tile">${ch}</div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 29.15;
+      const nameIn = spring(norm(lt, 0.05, 0.85), 0.74, 9.5);
+      const nameBox = document.getElementById('s5-name-box');
+      // Name enters prominent, then glides gracefully upward slightly to give full spotlight to the 12-key magnetic shuffle
+      const lift = easeInOutCubic(norm(lt, 2.0, 2.9));
+      nameBox.style.transform = `translateY(${(lerp(60, 0, nameIn) - lift * 24).toFixed(1)}px) scale(${(lerp(0.86, 1, nameIn) * lerp(1, 0.82, lift)).toFixed(3)})`;
+      nameBox.style.opacity = (clamp(nameIn * 1.8) * lerp(1, 0.45, lift)).toFixed(3);
+
+      // 12 tiles start scrambled/clustered in alphabetical clusters (indices 0..11 = Q,W,E,R,T,Y,A,S,D,F,G,H)
+      // Step 1 (start): alphabetical/clustered positions -> Step 2 (lt=2.3..3.9): mid-shuffle -> Step 3 (lt=4.1..6.4): true QWERTY + ASDFGH locked!
+      const cols = [24, 170, 316, 462, 608, 754];
+      const rows = [48, 224];
+
+      // Scrambled alphabetical-like start slot index for each of the 12 tiles [Q,W,E,R,T,Y,A,S,D,F,G,H]
+      const startSlots = [
+        [4, 1], [5, 1], [2, 0], [3, 1], [4, 0], [5, 0], // Q,W,E,R,T,Y start scattered
+        [0, 0], [1, 1], [1, 0], [3, 0], [2, 1], [0, 1]  // A,S,D,F,G,H start crowded with E,T
+      ];
+      // Mid-way intermediate magnetic bounce slot
+      const midSlots = [
+        [1, 0], [4, 1], [0, 1], [5, 0], [2, 0], [3, 1],
+        [3, 0], [0, 0], [4, 0], [1, 1], [5, 1], [2, 1]
+      ];
+      // Final iconic QWERTY / ASDFGH grid!
+      const endSlots = [
+        [0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0],
+        [0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1]
+      ];
+
+      const p1 = easeInOutCubic(norm(lt, 1.95, 3.55));
+      const p2 = easeInOutCubic(norm(lt, 3.85, 5.85));
+      const lockWave = norm(lt, 5.95, 7.20);
+
+      for (let i = 0; i < 12; i++) {
+        const el = document.getElementById(`s5-m-${i}`);
+        const s0 = startSlots[i], s1 = midSlots[i], s2 = endSlots[i];
+
+        // Individual staggered timing makes it feel like a living fluid swarm
+        const d = (i % 6) * 0.06;
+        const k1 = spring(norm(lt, 1.85 + d, 3.35 + d), 0.78, 7.6);
+        const k2 = spring(norm(lt, 3.75 + d, 5.45 + d), 0.74, 8.2);
+
+        const x0 = cols[s0[0]], y0 = rows[s0[1]];
+        const x1 = cols[s1[0]], y1 = rows[s1[1]];
+        const x2 = cols[s2[0]], y2 = rows[s2[1]];
+
+        let x, y, liftArc = 0;
+        if (lt < 3.65) {
+          x = lerp(x0, x1, k1);
+          y = lerp(y0, y1, k1);
+          liftArc = Math.sin(clamp(norm(lt, 1.85 + d, 3.25 + d)) * Math.PI);
+        } else {
+          x = lerp(x1, x2, k2);
+          y = lerp(y1, y2, k2);
+          liftArc = Math.sin(clamp(norm(lt, 3.75 + d, 5.35 + d)) * Math.PI);
+        }
+
+        const isHeroPair = (i === 4 || i === 11 || i === 2 || i === 3); // T, H, E, R common pairs highlighted in Cobalt!
+        const isTopRow = i < 6;
+        const lockFlash = isTopRow ? clamp(1 - Math.abs((lockWave - i * 0.12) / 0.25)) : 0;
+
+        const intro = spring(norm(lt, 0.35 + i * 0.04, 1.05 + i * 0.04), 0.76, 9.5);
+        const sc = lerp(0.5, 1, intro) * (1 + liftArc * 0.10 + lockFlash * 0.08);
+        const rot = liftArc * (i % 2 === 0 ? -7 : 7);
+
+        el.style.opacity = clamp(intro * 1.6).toFixed(3);
+        el.style.transform = `translate3d(${x.toFixed(1)}px, ${(y - liftArc * 26).toFixed(1)}px, 0) scale(${sc.toFixed(3)}) rotate(${rot.toFixed(1)}deg)`;
+
+        if (isHeroPair || lockFlash > 0.2) {
+          const blueAmt = Math.max(isHeroPair ? clamp(p1 * 1.2) : 0, lockFlash);
+          el.style.background = rgbLerp([244, 246, 249], [37, 99, 235], blueAmt);
+          el.style.color = blueAmt > 0.4 ? '#FFFFFF' : '#0F1115';
+          el.style.boxShadow = blueAmt > 0.3
+            ? `0 10px 0 #1D4ED8, 0 24px 44px -14px rgba(37, 99, 235, 0.42)`
+            : '0 10px 0 #E2E8F0, 0 22px 40px -16px rgba(15, 17, 21, 0.14)';
+        } else {
+          el.style.background = '#F4F6F9';
+          el.style.color = '#0F1115';
+          el.style.boxShadow = '0 10px 0 #E2E8F0, 0 22px 40px -16px rgba(15, 17, 21, 0.14)';
+        }
+      }
+    }
+  },
+
+  // ACT 6 (37.05 - 43.75): Domino Flip ("Slow" tips away) -> Live Kinetic Typing Sheet ("FASTER") + Alternating Left/Right Key Symphony!
+  {
+    id: 's6', start: 37.05, end: 43.75,
+    beats: [
+      { start: 37.15, end: 39.42, rows: [
+        buildWords(37.22, 39.25, [{ text: 'The' }, { text: 'goal' }, { text: "wasn't" }, { text: 'to' }, { text: 'slow', s: 'muted' }, { text: 'people' }, { text: 'down.' }])
+      ]},
+      { start: 39.48, end: 43.68, rows: [
+        buildWords(39.54, 41.35, [{ text: 'To' }, { text: 'help' }, { text: 'them' }, { text: 'type' }, { text: 'faster', s: 'blue' }]),
+        buildWords(41.40, 43.48, [{ text: 'without' }, { text: 'stopping' }, { text: 'to' }, { text: 'unjam.', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Physical 3D Domino Tipping "Slow" Out of the Way -->
+        <div id="s6-phA" class="pm-layer">
+          <div id="s6-domino" style="width:520px;height:210px;border-radius:42px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;font-size:128px;font-weight:900;letter-spacing:-0.05em;color:#64748B;transform-origin:center bottom;box-shadow:0 24px 48px -18px rgba(15,17,21,0.10);">
+            Slow
+          </div>
+        </div>
+
+        <!-- Phase B: Live Floating Document Sheet Typing "FASTER" + Real-Time Alternating Keycap Symphony -->
+        <div id="s6-phB" class="pm-layer" style="opacity:0;gap:42px;">
+          <div id="s6-doc" class="live-doc">
+            <div style="display:flex;align-items:center;">
+              <span id="s6-typed" style="font-size:132px;font-weight:900;letter-spacing:-0.055em;color:#0F1115;"></span>
+              <div id="s6-caret" class="caret"></div>
+            </div>
+          </div>
+
+          <div class="k-row" style="gap:16px;">
+            <div id="s6-k0" class="k3d">F</div>
+            <div id="s6-k1" class="k3d">A</div>
+            <div id="s6-k2" class="k3d">S</div>
+            <div id="s6-k3" class="k3d">T</div>
+            <div id="s6-k4" class="k3d">E</div>
+            <div id="s6-k5" class="k3d">R</div>
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 37.05;
+      // Domino "Slow" enters solid, then physically tips flat backward (rotateX 92deg) and slides away!
+      const tip = easeInOutCubic(norm(lt, 1.35, 2.20));
+      const dom = document.getElementById('s6-domino');
+      dom.style.transform = `rotateX(${(tip * 92).toFixed(1)}deg) translateY(${(tip * 110).toFixed(1)}px)`;
+      document.getElementById('s6-phA').style.opacity = (1 - tip).toFixed(3);
+
+      // Phase B: Live typing sheet springs in, then types "FASTER" in crisp kinetic bursts!
+      const phB = document.getElementById('s6-phB');
+      const bIn = spring(norm(lt, 2.05, 2.85), 0.74, 9.5);
+      phB.style.opacity = clamp(bIn * 1.6).toFixed(3);
+      phB.style.transform = `translateY(${lerp(90, 0, bIn).toFixed(1)}px) scale(${lerp(0.88, 1, bIn).toFixed(3)})`;
+
+      const word = 'FASTER';
+      const strikeTimes = [2.45, 2.82, 3.18, 3.52, 3.86, 4.20];
+      let visibleCount = 0;
+      for (let i = 0; i < 6; i++) {
+        if (lt >= strikeTimes[i]) visibleCount = i + 1;
+        const dt = lt - strikeTimes[i];
+        const hit = dt >= 0 && dt <= 0.45 ? Math.sin(clamp(dt / 0.11) * Math.PI) * Math.exp(-dt * 5.2) : 0;
+        const afterGlow = dt >= 0 ? clamp(1 - dt / 0.55) * clamp(dt / 0.04) : 0;
+        const active = Math.max(hit, afterGlow);
+
+        // Second celebration ripple wave after full word is typed (lt > 4.6)
+        const wave2 = lt > 4.65 ? Math.pow(Math.max(0, Math.sin((lt - 4.65) * 7.5 - i * 0.75)), 3) : 0;
+        const p = Math.max(active, wave2);
+
+        const kEl = document.getElementById(`s6-k${i}`);
+        kEl.style.transform = `translateY(${(p * 12).toFixed(1)}px) scale(${lerp(1, 0.92, p).toFixed(3)})`;
+        kEl.style.background = rgbLerp([255, 255, 255], [37, 99, 235], p);
+        kEl.style.color = p > 0.42 ? '#FFFFFF' : '#0F1115';
+      }
+
+      const typedEl = document.getElementById('s6-typed');
+      typedEl.textContent = word.slice(0, visibleCount);
+      typedEl.style.color = visibleCount === 6 ? '#2563EB' : '#0F1115';
+      document.getElementById('s6-caret').style.opacity = Math.sin(t * 10) > -0.2 ? '1' : '0.15';
+    }
+  },
+
+  // ACT 7 (43.75 - 55.55): Retracting Metal Pistons -> 3D Tilted Liquid-Glass Smartphone + iOS Popup Keys -> Monumental "1873 -> 150 YRS" Split-Flap Finale!
+  {
+    id: 's7', start: 43.75, end: 55.55,
+    beats: [
+      { start: 43.88, end: 47.25, rows: [
+        buildWords(43.94, 45.55, [{ text: 'By' }, { text: 'the' }, { text: 'time' }, { text: 'computers', s: 'blue' }, { text: 'arrived,' }]),
+        buildWords(45.60, 47.02, [{ text: 'the' }, { text: 'metal' }, { text: 'arms' }, { text: 'were' }, { text: 'gone.', s: 'muted' }])
+      ]},
+      { start: 47.34, end: 51.45, rows: [
+        buildWords(47.40, 49.45, [{ text: 'Which' }, { text: 'means' }, { text: "you're" }, { text: 'still' }, { text: 'tapping' }]),
+        buildWords(49.50, 51.35, [{ text: 'on' }, { text: 'glass', s: 'blue' }, { text: 'today' }, { text: 'using' }, { text: 'a' }])
+      ]},
+      { start: 51.45, end: 55.50, rows: [
+        buildWords(51.50, 53.25, [{ text: '150-year-old', s: 'blue' }, { text: 'fix', s: 'b' }, { text: 'for' }, { text: 'a' }, { text: 'problem' }]),
+        buildWords(53.30, 55.28, [{ text: 'that' }, { text: 'no' }, { text: 'longer' }, { text: 'exists.', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: 5 Sculpted Metal Pistons Retracting Downward Into Zero Thickness -->
+        <div id="s7-phA" class="pm-layer">
+          <div style="display:flex;gap:34px;align-items:flex-end;height:420px;overflow:hidden;padding-bottom:20px;">
+            ${[0,1,2,3,4].map(i => `
+              <div id="s7-piston-${i}" style="width:66px;height:360px;border-radius:999px;background:linear-gradient(180deg, #1E293B 0%, #0F172A 100%);box-shadow:0 20px 38px -12px rgba(15,23,42,0.28);display:flex;justify-content:center;padding-top:16px;">
+                <div style="width:24px;height:24px;border-radius:999px;background:#60A5FA;"></div>
+              </div>
+            `).join('')}
+          </div>
+          <div style="width:660px;height:14px;border-radius:99px;background:#E2E8F0;"></div>
+        </div>
+
+        <!-- Phase B: 3D Floating Liquid-Glass Phone Surface with Sweeping Specular Sheen + iOS Key Popup Bubbles! -->
+        <div id="s7-phB" class="pm-layer" style="opacity:0;">
+          <div id="s7-glass" class="glass-phone">
+            <div id="s7-sheen" class="glass-sheen"></div>
+            <div class="k-row" style="gap:16px;position:relative;z-index:2;margin-top:40px;">
+              ${['Q','W','E','R','T','Y'].map((ch, idx) => `
+                <div id="s7-gk-${idx}" class="ios-key">
+                  <span>${ch}</span>
+                  <div id="s7-pop-${idx}" class="ios-pop">${ch}</div>
+                </div>
+              `).join('')}
+            </div>
+            <div style="width:360px;height:46px;border-radius:16px;background:rgba(255,255,255,0.88);box-shadow:0 8px 20px -8px rgba(15,17,21,0.08);position:relative;z-index:2;"></div>
+          </div>
+        </div>
+
+        <!-- Phase C: Iconic "150" Split-Flap Counter + Resting Mini QWERTY Dock (100% Pure Inter, Zero Tiny Badges) -->
+        <div id="s7-phC" class="pm-layer" style="opacity:0;gap:36px;">
+          <div style="display:flex;align-items:baseline;gap:22px;">
+            <span id="s7-big" style="font-size:240px;font-weight:900;letter-spacing:-0.065em;line-height:0.88;font-variant-numeric:tabular-nums;color:#2563EB;">150</span>
+            <span style="font-size:84px;font-weight:900;letter-spacing:-0.045em;color:#0F1115;">YRS</span>
+          </div>
+          <div class="k-row" style="gap:14px;">
+            ${['Q','W','E','R','T','Y'].map((ch, idx) => `
+              <div id="s7-fk-${idx}" class="k3d" style="width:108px;height:108px;font-size:46px;background:#F4F6F9;">${ch}</div>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 43.75;
+      const toGlass = easeInOutCubic(norm(lt, 3.10, 3.72));
+      const toFinale = easeInOutCubic(norm(lt, 7.45, 8.05));
+
+      // Phase A: 5 metal pistons stagger-retract completely downward out of sight ("the metal arms were gone")
+      document.getElementById('s7-phA').style.opacity = (1 - toGlass).toFixed(3);
+      for (let i = 0; i < 5; i++) {
+        const ret = easeInOutCubic(norm(lt, 1.35 + i * 0.16, 2.55 + i * 0.16));
+        document.getElementById(`s7-piston-${i}`).style.transform = `translateY(${(ret * 410).toFixed(1)}px)`;
+      }
+
+      // Phase B: 3D floating glass slab tilts smoothly + diagonal light reflection sweeps across + iOS key popups!
+      const phB = document.getElementById('s7-phB');
+      phB.style.opacity = (toGlass * (1 - toFinale)).toFixed(3);
+
+      const glassTiltX = lerp(42, 16, toGlass) - Math.sin(lt * 1.6) * 4;
+      const glassTiltY = Math.sin(lt * 1.3) * 8;
+      const glassSc = lerp(0.84, 1, toGlass) * lerp(1, 0.82, toFinale);
+      document.getElementById('s7-glass').style.transform = `rotateX(${glassTiltX.toFixed(1)}deg) rotateY(${glassTiltY.toFixed(1)}deg) scale(${glassSc.toFixed(3)})`;
+
+      const sheenX = lerp(-620, 660, norm(lt, 3.6, 7.5));
+      document.getElementById('s7-sheen').style.transform = `translateX(${sheenX.toFixed(1)}px) rotate(22deg)`;
+
+      const glassTaps = [
+        { idx: 0, at: 3.95 }, { idx: 2, at: 4.55 }, { idx: 4, at: 5.15 },
+        { idx: 5, at: 5.75 }, { idx: 1, at: 6.35 }, { idx: 3, at: 6.90 }
+      ];
+      for (let i = 0; i < 6; i++) {
+        let hit = 0;
+        for (const tp of glassTaps) {
+          if (tp.idx === i && lt >= tp.at && lt <= tp.at + 0.56) {
+            const p = (lt - tp.at) / 0.56;
+            hit = Math.sin(clamp(p / 0.35) * Math.PI) * clamp((1 - p) * 2.2);
+          }
+        }
+        const gk = document.getElementById(`s7-gk-${i}`);
+        gk.style.transform = `scale(${lerp(1, 0.92, hit).toFixed(3)})`;
+        gk.style.background = hit > 0.2 ? 'rgba(219, 234, 254, 0.95)' : 'rgba(255, 255, 255, 0.92)';
+
+        const pop = document.getElementById(`s7-pop-${i}`);
+        pop.style.opacity = clamp(hit * 1.4).toFixed(3);
+        pop.style.transform = `translateY(${lerp(24, -14, hit).toFixed(1)}px) scale(${lerp(0.75, 1.06, hit).toFixed(3)})`;
+      }
+
+      // Phase C: Monumental 150 YRS + Resting QWERTY Keycap Wave Finale
+      const phC = document.getElementById('s7-phC');
+      phC.style.opacity = toFinale.toFixed(3);
+      const finPop = spring(norm(lt, 7.55, 8.65), 0.76, 9.0);
+      phC.style.transform = `scale(${lerp(0.86, 1.0, finPop).toFixed(3)})`;
+
+      const cnt = Math.round(lerp(1873, 150, easeOutExpo(norm(lt, 7.55, 8.95))));
+      document.getElementById('s7-big').textContent = lt < 8.15 ? String(cnt) : '150';
+
+      for (let i = 0; i < 6; i++) {
+        const kp = spring(norm(lt, 8.15 + i * 0.08, 8.85 + i * 0.08), 0.72, 10.0);
+        const fk = document.getElementById(`s7-fk-${i}`);
+        fk.style.transform = `translateY(${lerp(54, 0, kp).toFixed(1)}px)`;
+        fk.style.opacity = clamp(kp * 1.6).toFixed(3);
+      }
+    }
+  }
+];
+
+// ==================== INITIALIZE DOM ====================
+const root = document.getElementById('scenes-root');
+root.innerHTML = SCENES.map(s => `
+  <div id="scene-${s.id}" class="scene" style="opacity:0;">
+    ${s.html()}
+    <div class="cap-stage">
+      ${renderBeatsHTML(s.id, s.beats)}
+    </div>
+  </div>
+`).join('');
+
+// ==================== DETERMINISTIC FRAME RENDERER ====================
+const TOTAL_DURATION = 55.55;
+window.renderFrame = function(t) {
+  document.getElementById('prog-fill').style.width = `${clamp(t / TOTAL_DURATION) * 100}%`;
+
+  const TRANS = 0.28;
+  for (const s of SCENES) {
+    const el = document.getElementById(`scene-${s.id}`);
+    const active = t >= s.start - 0.04 && t <= s.end + TRANS;
+    if (!active) {
+      el.style.opacity = '0';
+      continue;
+    }
+
+    let op = 1, sc = 1;
+    if (t < s.start + TRANS && s.start > 0) {
+      const p = easeOutExpo(norm(t, s.start, s.start + TRANS));
+      op = p;
+      sc = lerp(0.96, 1, p);
+    }
+    if (t > s.end - 0.03 && s.id !== 's7') {
+      const p = easeInOutCubic(norm(t, s.end - 0.03, s.end + TRANS - 0.03));
+      op = 1 - p;
+      sc = lerp(1, 0.96, p);
+    }
+
+    el.style.opacity = clamp(op).toFixed(3);
+    el.style.transform = `scale(${sc.toFixed(4)})`;
+
+    if (s.animate) s.animate(t);
+    animateBeats(t, s.id, s.beats);
+  }
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

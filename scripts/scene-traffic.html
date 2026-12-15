@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #F4F3EE;
+    color: #161618;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #F4F3EE;
+  }
+
+  /* Subtle warm architectural hairlines (no heavy borders or noisy glow) */
+  #bg-lines {
+    position: absolute;
+    inset: -160px;
+    background-image:
+      linear-gradient(to right, rgba(22, 22, 24, 0.032) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 22, 24, 0.032) 1px, transparent 1px);
+    background-size: 72px 72px;
+    pointer-events: none;
+  }
+
+  /* Dark editorial backdrop for light-physics / fog / broken-lens contrast scenes */
+  #dark-canvas {
+    position: absolute;
+    inset: 0;
+    background: #141417;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Subtle top editorial progress hairline */
+  #prog-track {
+    position: absolute;
+    top: 74px;
+    left: 84px;
+    right: 84px;
+    height: 3px;
+    background: rgba(128, 128, 128, 0.18);
+    border-radius: 99px;
+    z-index: 30;
+    overflow: hidden;
+  }
+  #prog-fill {
+    height: 100%;
+    width: 0%;
+    background: #161618;
+    border-radius: 99px;
+  }
+
+  /* Full-stage scene wrapper: bottom 30% (576px) stays clear for YouTube Shorts UI */
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .art-stage {
+    position: absolute;
+    top: 120px;
+    left: 0;
+    width: 1080px;
+    height: 890px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Authentic InsiderForce-style Kinetic Captions (y = 1045 .. 1290, zero ghost future text) */
+  .cap-stage {
+    position: absolute;
+    top: 1045px;
+    left: 72px;
+    width: 936px;
+    height: 250px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .cap-beat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    will-change: transform, opacity;
+  }
+
+  .cap-row {
+    font-size: 56px;
+    line-height: 1.18;
+    letter-spacing: -0.036em;
+    font-weight: 600;
+    color: #161618;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+  .scene.dark .cap-row {
+    color: #F4F3EE;
+  }
+
+  .cw {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .cw.b { font-weight: 800; }
+  .cw.serif {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 68px;
+    letter-spacing: -0.015em;
+    padding: 0 3px;
+  }
+  .cw.red { font-weight: 800; color: #C83E31; }
+  .scene.dark .cw.red { color: #EA594B; }
+  .cw.green { font-weight: 800; color: #1E7A5A; }
+  .cw.teal { font-weight: 800; color: #0D8B82; }
+  .cw.amber { font-weight: 800; color: #D4881E; }
+
+  .mono-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-lines"></div>
+  <div id="dark-canvas"></div>
+  <div id="prog-track"><div id="prog-fill"></div></div>
+  <div id="scenes-root"></div>
+</div>
+
+<script>
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const norm = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x)));
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutBack = (x) => { x = clamp(x); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+function buildWords(start, end, tokens) {
+  const weights = tokens.map(tk => Math.max(1.2, Math.sqrt((tk.text || '').replace(/[^a-zA-Z0-9]/g, '').length || 2)));
+  const total = weights.reduce((s, w) => s + w, 0);
+  let cur = start;
+  const span = Math.max(0.18, end - start - 0.04);
+  return tokens.map((tk, i) => {
+    const dur = (weights[i] / total) * span;
+    const item = { ...tk, t: cur, dur };
+    cur += dur;
+    return item;
+  });
+}
+
+function renderBeatsHTML(id, beats) {
+  return beats.map((beat, bi) => `
+    <div id="${id}-b-${bi}" class="cap-beat" style="opacity:0;">
+      ${beat.rows.map((row, ri) => `
+        <div class="cap-row">
+          ${row.map((w, wi) => `<span id="${id}-w-${bi}-${ri}-${wi}" class="cw ${w.s || ''}">${w.text}</span>`).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function animateBeats(t, id, beats) {
+  beats.forEach((beat, bi) => {
+    const el = document.getElementById(`${id}-b-${bi}`);
+    if (!el) return;
+    const enter = easeOutExpo(norm(t, beat.start - 0.14, beat.start + 0.14));
+    const exit = beat.end !== undefined ? 1 - easeInOutCubic(norm(t, beat.end - 0.14, beat.end + 0.10)) : 1;
+    const op = clamp(enter * exit);
+    el.style.opacity = op.toFixed(3);
+    if (op <= 0.01) {
+      el.style.visibility = 'hidden';
+      return;
+    }
+    el.style.visibility = 'visible';
+    const yShift = lerp(16, 0, enter) + (beat.end !== undefined ? lerp(0, -14, 1 - exit) : 0);
+    el.style.transform = `translateY(${yShift.toFixed(1)}px)`;
+
+    beat.rows.forEach((row, ri) => {
+      row.forEach((w, wi) => {
+        const wEl = document.getElementById(`${id}-w-${bi}-${ri}-${wi}`);
+        if (!wEl) return;
+        const wp = easeOutCubic(norm(t, w.t - 0.05, w.t + 0.15));
+        // Clean kinetic pop: spoken words are crisp 1.0, upcoming words inside same short 3-word beat sit subtly at 0.42 (never blurry/messy)
+        wEl.style.opacity = lerp(0.38, 1, wp).toFixed(3);
+        wEl.style.transform = `translateY(${lerp(8, 0, wp).toFixed(1)}px) scale(${lerp(0.96, 1, wp).toFixed(3)})`;
+      });
+    });
+  });
+}
+
+// ==================== 7 CARDLESS, BORDERLESS EDITORIAL SCENES ====================
+const SCENES = [
+  // 1. 0.00 - 7.45 | Open Spectrum Collapses Into Red & Green Signal Discs
+  {
+    id: 's1', start: 0.00, end: 7.45, dark: 0,
+    enterVec: [0, 0], exitVec: [-120, 0],
+    beats: [
+      { start: 0.08, end: 2.38, rows: [
+        buildWords(0.10, 1.35, [{ text: 'Out' }, { text: 'of' }, { text: 'millions', s: 'serif' }]),
+        buildWords(1.38, 2.22, [{ text: 'of' }, { text: 'colors' }, { text: 'on' }, { text: 'earth,' }])
+      ]},
+      { start: 2.38, end: 4.88, rows: [
+        buildWords(2.45, 3.70, [{ text: 'why' }, { text: 'did' }, { text: 'almost' }]),
+        buildWords(3.75, 4.78, [{ text: 'every' }, { text: 'country' }, { text: 'pick' }])
+      ]},
+      { start: 4.88, end: 7.45, rows: [
+        buildWords(4.95, 5.85, [{ text: 'red', s: 'red' }, { text: 'for' }, { text: 'stop' }]),
+        buildWords(5.95, 7.18, [{ text: 'and' }, { text: 'green', s: 'green' }, { text: 'for' }, { text: 'go?' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="960" height="820" viewBox="0 0 960 820" style="overflow:visible;">
+          <!-- Spectrum vertical ticks floating directly on open paper canvas -->
+          <g id="s1-ticks"></g>
+
+          <!-- Thin hairline connector arc between Stop & Go -->
+          <path id="s1-arc" d="M 300 410 Q 480 265 660 410" fill="none" stroke="rgba(22,22,24,0.20)" stroke-width="2" stroke-dasharray="6 8" opacity="0"/>
+
+          <!-- Concentric subtle ripples around Stop & Go -->
+          <circle id="s1-r-ring" cx="300" cy="410" r="120" fill="none" stroke="#C83E31" stroke-width="2" opacity="0"/>
+          <circle id="s1-g-ring" cx="660" cy="410" r="120" fill="none" stroke="#1E7A5A" stroke-width="2" opacity="0"/>
+
+          <!-- Pure solid Stop & Go circles (no cards, no borders) -->
+          <g id="s1-red" style="opacity:0;transform-origin:300px 410px;">
+            <circle cx="300" cy="410" r="102" fill="#C83E31"/>
+            <text x="300" y="555" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#161618" letter-spacing="3">STOP</text>
+          </g>
+
+          <g id="s1-green" style="opacity:0;transform-origin:660px 410px;">
+            <circle cx="660" cy="410" r="102" fill="#1E7A5A"/>
+            <text x="660" y="555" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#161618" letter-spacing="3">GO</text>
+          </g>
+        </svg>
+      </div>
+    `,
+    init: () => {
+      const g = document.getElementById('s1-ticks');
+      let out = '';
+      const count = 32;
+      for (let i = 0; i < count; i++) {
+        const hue = Math.round(lerp(275, 0, i / (count - 1)));
+        const x = 110 + i * 24;
+        out += `<rect id="s1-tk-${i}" x="${x}" y="310" width="12" height="200" rx="6" fill="hsl(${hue}, 58%, 48%)"/>`;
+      }
+      g.innerHTML = out;
+    },
+    animate: (t) => {
+      const fanP = easeOutExpo(norm(t, 0.0, 0.9));
+      const collapseP = easeInOutCubic(norm(t, 2.5, 4.3));
+      for (let i = 0; i < 32; i++) {
+        const el = document.getElementById(`s1-tk-${i}`);
+        const wave = Math.sin(t * 3 + i * 0.3) * 18;
+        const h = lerp(40, 175 + wave, fanP) * (1 - collapseP);
+        const y = 410 - h / 2;
+        el.setAttribute('height', Math.max(0, h).toFixed(1));
+        el.setAttribute('y', y.toFixed(1));
+        el.setAttribute('opacity', ((1 - collapseP) * 0.92).toFixed(2));
+      }
+
+      const redP = easeOutBack(norm(t, 4.2, 5.1));
+      const grnP = easeOutBack(norm(t, 5.4, 6.2));
+      const redEl = document.getElementById('s1-red');
+      const grnEl = document.getElementById('s1-green');
+      redEl.style.opacity = clamp(redP * 2);
+      redEl.style.transform = `scale(${lerp(0.2, 1, redP).toFixed(3)})`;
+      grnEl.style.opacity = clamp(grnP * 2);
+      grnEl.style.transform = `scale(${lerp(0.2, 1, grnP).toFixed(3)})`;
+
+      document.getElementById('s1-arc').setAttribute('opacity', clamp(grnP).toFixed(2));
+
+      const rPulse = ((t * 0.9) % 1);
+      const gPulse = (((t * 0.9) + 0.5) % 1);
+      const rr = document.getElementById('s1-r-ring');
+      const gr = document.getElementById('s1-g-ring');
+      rr.setAttribute('r', (104 + rPulse * 68).toFixed(1));
+      rr.setAttribute('opacity', (clamp(redP) * (1 - rPulse) * 0.45).toFixed(2));
+      gr.setAttribute('r', (104 + gPulse * 68).toFixed(1));
+      gr.setAttribute('opacity', (clamp(grnP) * (1 - gPulse) * 0.45).toFixed(2));
+    }
+  },
+
+  // 2. 7.45 - 14.00 | Open Camera Pan Across 3 Cardless Silhouettes: Early Trains -> Light Waves -> Green Flaw
+  {
+    id: 's2', start: 7.45, end: 14.00, dark: 0,
+    enterVec: [140, 0], exitVec: [0, 0],
+    beats: [
+      { start: 7.65, end: 10.05, rows: [
+        buildWords(7.70, 9.05, [{ text: 'The' }, { text: 'answer' }, { text: 'starts' }, { text: 'with' }]),
+        buildWords(9.10, 9.95, [{ text: 'early' }, { text: 'trains,', s: 'b' }])
+      ]},
+      { start: 10.05, end: 11.45, rows: [
+        buildWords(10.10, 11.20, [{ text: 'light waves,', s: 'serif' }])
+      ]},
+      { start: 11.45, end: 14.00, rows: [
+        buildWords(11.50, 12.60, [{ text: 'and' }, { text: 'a' }, { text: 'major' }, { text: 'flaw', s: 'b' }]),
+        buildWords(12.65, 13.70, [{ text: 'with' }, { text: 'green', s: 'green' }, { text: 'itself.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage" style="overflow:hidden;">
+        <svg id="s2-pan" width="2400" height="760" viewBox="0 0 2400 760" style="position:absolute;left:0;overflow:visible;">
+          <!-- Continuous railway horizon line across the entire camera pan -->
+          <line x1="-200" y1="530" x2="2600" y2="530" stroke="#161618" stroke-width="3"/>
+          <g id="s2-ties"></g>
+
+          <!-- Vignette 1 (x ~ 460): Minimalist Steam Locomotive Silhouette -->
+          <g id="s2-train" transform="translate(240, 260)">
+            <!-- Steam puffs -->
+            <circle id="s2-st1" cx="75" cy="18" r="24" fill="rgba(22,22,24,0.12)"/>
+            <circle id="s2-st2" cx="25" cy="-12" r="34" fill="rgba(22,22,24,0.08)"/>
+            <!-- Chimney & Boiler -->
+            <rect x="65" y="42" width="32" height="58" rx="4" fill="#161618"/>
+            <rect x="42" y="92" width="248" height="106" rx="18" fill="#161618"/>
+            <rect x="236" y="46" width="112" height="152" rx="8" fill="#161618"/>
+            <rect x="262" y="70" width="56" height="44" rx="4" fill="#F4F3EE"/>
+            <!-- Cowcatcher & Wheels -->
+            <polygon points="42,198 10,235 42,235" fill="#161618"/>
+            <circle cx="105" cy="230" r="38" fill="#161618"/><circle cx="105" cy="230" r="14" fill="#F4F3EE"/>
+            <circle cx="195" cy="230" r="38" fill="#161618"/><circle cx="195" cy="230" r="14" fill="#F4F3EE"/>
+            <circle cx="295" cy="222" r="46" fill="#C83E31"/><circle cx="295" cy="222" r="16" fill="#F4F3EE"/>
+            <text x="190" y="340" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#6E6E73">1830s · RAILWAYS</text>
+          </g>
+
+          <!-- Vignette 2 (x ~ 1180): Open Oscillating Light Wave -->
+          <g id="s2-wave-grp" transform="translate(940, 210)">
+            <line x1="20" y1="180" x2="500" y2="180" stroke="rgba(22,22,24,0.16)" stroke-width="2" stroke-dasharray="6 8"/>
+            <path id="s2-wave" d="M 30 180 Q 100 50, 170 180 T 310 180 T 450 180" fill="none" stroke="#C83E31" stroke-width="8" stroke-linecap="round"/>
+            <line x1="100" y1="92" x2="240" y2="92" stroke="#161618" stroke-width="2"/>
+            <text x="170" y="72" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="38" fill="#161618">λ wavelength</text>
+            <text x="255" y="390" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#6E6E73">OPTICAL PHYSICS</text>
+          </g>
+
+          <!-- Vignette 3 (x ~ 1920): Green Circle with Crack/Flaw -->
+          <g id="s2-flaw" transform="translate(1690, 225)">
+            <circle cx="200" cy="170" r="118" fill="#1E7A5A"/>
+            <!-- Subtle geometric flaw notch/crack cutting into green disc -->
+            <path id="s2-crack" d="M 200 52 L 182 125 L 222 155 L 188 220" fill="none" stroke="#F4F3EE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="220" stroke-dashoffset="220"/>
+            <text x="200" y="375" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#1E7A5A">FLAW IN GREEN</text>
+          </g>
+        </svg>
+      </div>
+    `,
+    init: () => {
+      let ties = '';
+      for (let x = -120; x < 2520; x += 56) {
+        ties += `<line x1="${x}" y1="530" x2="${x - 16}" y2="548" stroke="rgba(22,22,24,0.28)" stroke-width="3"/>`;
+      }
+      document.getElementById('s2-ties').innerHTML = ties;
+    },
+    animate: (t) => {
+      const lt = t - 7.45;
+      // Camera pans across the 3 open vignettes synchronized to speech!
+      // lt 0..2.1 -> train (x=110), lt 2.1..3.5 -> wave (x=-660), lt 3.5..6.5 -> flaw (x=-1350)
+      const p1 = easeInOutCubic(norm(lt, 2.05, 2.75));
+      const p2 = easeInOutCubic(norm(lt, 3.45, 4.15));
+      const camX = lerp(110, -660, p1) + lerp(0, -690, p2);
+      document.getElementById('s2-pan').style.transform = `translateX(${camX.toFixed(1)}px)`;
+
+      // Train puffs gently
+      const trX = Math.sin(t * 2.5) * 8;
+      document.getElementById('s2-train').setAttribute('transform', `translate(${(240 + trX).toFixed(1)}, 260)`);
+      document.getElementById('s2-st1').setAttribute('cy', (18 - ((t * 25) % 24)).toFixed(1));
+      document.getElementById('s2-st2').setAttribute('cy', (-12 - ((t * 20) % 30)).toFixed(1));
+
+      // Crack slices into the green circle right as "major flaw with green" hits (lt 4.05..4.95)
+      const crk = easeOutExpo(norm(lt, 4.05, 4.95));
+      document.getElementById('s2-crack').setAttribute('stroke-dashoffset', (220 * (1 - crk)).toFixed(1));
+    }
+  },
+
+  // 3. 14.00 - 25.55 | Dark Atmospheric Scene: Long Red Wavelength Piercing Fog, Rain, Dust -> Human Eye
+  {
+    id: 's3', start: 14.00, end: 25.55, dark: 1,
+    enterVec: [0, 0], exitVec: [0, 0],
+    beats: [
+      { start: 14.20, end: 17.75, rows: [
+        buildWords(14.30, 16.05, [{ text: 'Red', s: 'red' }, { text: 'light' }, { text: 'has' }, { text: 'one' }, { text: 'of' }]),
+        buildWords(16.10, 17.60, [{ text: 'the' }, { text: 'longest' }, { text: 'wavelengths', s: 'serif' }])
+      ]},
+      { start: 17.75, end: 22.00, rows: [
+        buildWords(17.90, 19.65, [{ text: 'It' }, { text: 'spreads' }, { text: 'out' }, { text: 'less' }]),
+        buildWords(19.70, 21.85, [{ text: 'in' }, { text: 'fog,' }, { text: 'rain,' }, { text: 'and' }, { text: 'dust,' }])
+      ]},
+      { start: 22.00, end: 25.55, rows: [
+        buildWords(22.15, 24.05, [{ text: 'so' }, { text: 'your' }, { text: 'eye' }, { text: 'spots' }, { text: 'stop' }]),
+        buildWords(24.10, 25.25, [{ text: 'from' }, { text: 'far' }, { text: 'away.', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="1080" height="820" viewBox="0 0 1080 820">
+          <!-- Atmospheric soft fog field (no hard rectangle border!) -->
+          <ellipse cx="540" cy="400" rx="220" ry="290" fill="rgba(255,255,255,0.045)"/>
+          <g id="s3-particles"></g>
+          <text x="540" y="135" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="rgba(244,243,238,0.62)" letter-spacing="4">FOG · RAIN · DUST</text>
+
+          <!-- Short scattered blue-green wave -->
+          <path d="M 85 520 Q 112 480, 139 520 T 193 520 T 247 520 T 301 520 T 355 520" fill="none" stroke="rgba(165, 210, 230, 0.55)" stroke-width="3.5" stroke-linecap="round"/>
+          <g id="s3-scatter"></g>
+
+          <!-- Long crimson wavelength piercing straight through to Eye -->
+          <path id="s3-red-beam" d="M 85 330 Q 165 235, 245 330 T 405 330 T 565 330 T 725 330 T 870 330" fill="none" stroke="#EA594B" stroke-width="9" stroke-linecap="round" stroke-dasharray="980" stroke-dashoffset="980"/>
+          <text x="155" y="235" font-family="JetBrains Mono" font-size="20" font-weight="600" fill="#EA594B">700 NM · RED</text>
+
+          <!-- Minimalist Eye silhouette on far right -->
+          <g id="s3-eye" transform="translate(935, 330)">
+            <circle id="s3-eye-ring" cx="0" cy="0" r="64" fill="none" stroke="#EA594B" stroke-width="2.5" opacity="0"/>
+            <path d="M -52 0 Q 0 -42 52 0 Q 0 42 -52 0 Z" fill="none" stroke="#F4F3EE" stroke-width="4" stroke-linejoin="round"/>
+            <circle cx="0" cy="0" r="18" fill="#EA594B"/>
+            <circle cx="0" cy="0" r="7" fill="#141417"/>
+          </g>
+        </svg>
+      </div>
+    `,
+    init: () => {
+      let pts = '';
+      for (let i = 0; i < 42; i++) {
+        const px = 340 + ((i * 73) % 400);
+        const py = 175 + ((i * 131) % 450);
+        const r = 2 + (i % 4);
+        pts += `<circle id="s3-pt-${i}" cx="${px}" cy="${py}" r="${r}" fill="rgba(244,243,238,${(0.14 + (i % 5) * 0.05).toFixed(2)})"/>`;
+      }
+      document.getElementById('s3-particles').innerHTML = pts;
+
+      let sc = '';
+      for (let i = 0; i < 12; i++) {
+        const sx = 395 + ((i * 37) % 150);
+        const sy = 465 + ((i * 53) % 115);
+        sc += `<circle cx="${sx}" cy="${sy}" r="${3 + (i % 3)}" fill="rgba(165,210,230,${(0.5 - i * 0.035).toFixed(2)})"/>`;
+      }
+      document.getElementById('s3-scatter').innerHTML = sc;
+    },
+    animate: (t) => {
+      const lt = t - 14.00;
+      const draw = easeInOutCubic(norm(lt, 0.5, 6.2));
+      document.getElementById('s3-red-beam').setAttribute('stroke-dashoffset', (980 * (1 - draw)).toFixed(1));
+
+      for (let i = 0; i < 42; i++) {
+        const el = document.getElementById(`s3-pt-${i}`);
+        const dy = Math.sin(t * 1.4 + i) * 14;
+        el.setAttribute('transform', `translate(0, ${dy.toFixed(1)})`);
+      }
+
+      const ringP = easeOutBack(norm(lt, 8.1, 8.9));
+      const ring = document.getElementById('s3-eye-ring');
+      ring.setAttribute('opacity', (ringP * 0.85).toFixed(2));
+      ring.setAttribute('r', lerp(82, 58, clamp(ringP)).toFixed(1));
+    }
+  },
+
+  // 4. 25.55 - 39.00 | 1840 Railway Lantern & Shattering Red Glass Mistake (Cardless Full-Stage Drama)
+  {
+    id: 's4', start: 25.55, end: 39.00, dark: 1,
+    enterVec: [0, 0], exitVec: [0, 0],
+    beats: [
+      { start: 25.80, end: 29.00, rows: [
+        buildWords(25.85, 27.30, [{ text: 'Early' }, { text: 'railways' }, { text: 'used' }]),
+        buildWords(27.35, 28.80, [{ text: 'white', s: 'b' }, { text: 'for' }, { text: 'go.' }])
+      ]},
+      { start: 29.00, end: 32.00, rows: [
+        buildWords(29.15, 30.35, [{ text: 'That' }, { text: 'was' }, { text: 'a' }]),
+        buildWords(30.40, 31.80, [{ text: 'dangerous', s: 'red' }, { text: 'mistake.', s: 'serif' }])
+      ]},
+      { start: 32.00, end: 35.85, rows: [
+        buildWords(32.15, 33.85, [{ text: 'If' }, { text: 'a' }, { text: 'red', s: 'red' }, { text: 'lens' }, { text: 'broke,' }]),
+        buildWords(33.90, 35.65, [{ text: 'or' }, { text: 'a' }, { text: 'bright' }, { text: 'light' }, { text: 'sat' }, { text: 'near,' }])
+      ]},
+      { start: 35.85, end: 39.00, rows: [
+        buildWords(36.05, 37.40, [{ text: 'drivers' }, { text: 'saw' }, { text: 'white', s: 'b' }]),
+        buildWords(37.45, 38.80, [{ text: 'and' }, { text: 'thought' }, { text: 'it' }, { text: 'was' }, { text: 'clear.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="960" height="820" viewBox="0 0 960 820">
+          <!-- Soft radial light cone behind lantern -->
+          <defs>
+            <radialGradient id="s4-white-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
+              <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="s4-red-glow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#EA594B" stop-opacity="0.72"/>
+              <stop offset="60%" stop-color="#EA594B" stop-opacity="0.16"/>
+              <stop offset="100%" stop-color="#EA594B" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+
+          <!-- Signal post silhouette -->
+          <rect x="466" y="490" width="28" height="330" fill="#2A2A2F"/>
+          <rect x="440" y="210" width="80" height="28" rx="6" fill="#2A2A2F"/>
+
+          <!-- Ambient glow halo -->
+          <circle id="s4-halo-w" cx="480" cy="390" r="320" fill="url(#s4-white-glow)"/>
+          <circle id="s4-halo-r" cx="480" cy="390" r="290" fill="url(#s4-red-glow)" opacity="0"/>
+
+          <!-- Lantern body -->
+          <circle cx="480" cy="390" r="142" fill="#242429"/>
+          <!-- Inner white gas lamp -->
+          <circle cx="480" cy="390" r="98" fill="#FFFFFF"/>
+
+          <!-- Sliding / Shattering Red Glass Disc -->
+          <g id="s4-lens-grp">
+            <path id="s4-sh1" d="M 480 390 L 480 284 A 106 106 0 0 1 586 390 Z" fill="rgba(200,62,49,0.94)"/>
+            <path id="s4-sh2" d="M 480 390 L 586 390 A 106 106 0 0 1 480 496 Z" fill="rgba(200,62,49,0.94)"/>
+            <path id="s4-sh3" d="M 480 390 L 480 496 A 106 106 0 0 1 374 390 Z" fill="rgba(200,62,49,0.94)"/>
+            <path id="s4-sh4" d="M 480 390 L 374 390 A 106 106 0 0 1 480 284 Z" fill="rgba(200,62,49,0.94)"/>
+            <!-- Hairline crack bolt -->
+            <path id="s4-bolt" d="M 480 284 L 468 345 L 492 385 L 474 440 L 480 496" fill="none" stroke="#FFFFFF" stroke-width="4" opacity="0"/>
+          </g>
+
+          <!-- Clean editorial label (no box/card!) -->
+          <text id="s4-cap" x="480" y="155" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#F4F3EE" letter-spacing="4">1840 · WHITE = GO</text>
+        </svg>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 25.55;
+      // 0..3.0s: pure white lamp ("Early railways used white for go")
+      // 3.1..6.5s: red lens slides in from side ("danger / red lens")
+      // 6.55s+: red lens cracks & shatters into 4 shards, exposing bright white!
+      const slideIn = easeOutExpo(norm(lt, 3.0, 3.8));
+      const crackFlash = norm(lt, 6.45, 6.65);
+      const shatter = easeOutExpo(norm(lt, 6.60, 7.60));
+
+      const lensGrp = document.getElementById('s4-lens-grp');
+      lensGrp.setAttribute('transform', `translate(${lerp(-240, 0, slideIn).toFixed(1)}, 0)`);
+      lensGrp.setAttribute('opacity', slideIn.toFixed(2));
+
+      document.getElementById('s4-bolt').setAttribute('opacity', (crackFlash * (1 - shatter)).toFixed(2));
+
+      document.getElementById('s4-sh1').setAttribute('transform', `translate(${(shatter * 82).toFixed(1)}, ${(-shatter * 92).toFixed(1)}) rotate(${(shatter * 26).toFixed(1)} 480 390)`);
+      document.getElementById('s4-sh2').setAttribute('transform', `translate(${(shatter * 94).toFixed(1)}, ${(shatter * 74).toFixed(1)}) rotate(${(shatter * 22).toFixed(1)} 480 390)`);
+      document.getElementById('s4-sh3').setAttribute('transform', `translate(${(-shatter * 88).toFixed(1)}, ${(shatter * 82).toFixed(1)}) rotate(${(-shatter * 28).toFixed(1)} 480 390)`);
+      document.getElementById('s4-sh4').setAttribute('transform', `translate(${(-shatter * 82).toFixed(1)}, ${(-shatter * 78).toFixed(1)}) rotate(${(-shatter * 20).toFixed(1)} 480 390)`);
+      [1, 2, 3, 4].forEach(i => document.getElementById(`s4-sh${i}`).setAttribute('opacity', (1 - shatter * 0.52).toFixed(2)));
+
+      const redGlowOp = slideIn * (1 - shatter);
+      const whiteGlowOp = Math.max(1 - slideIn, shatter);
+      document.getElementById('s4-halo-r').setAttribute('opacity', redGlowOp.toFixed(2));
+      document.getElementById('s4-halo-w').setAttribute('opacity', whiteGlowOp.toFixed(2));
+
+      const cap = document.getElementById('s4-cap');
+      if (shatter > 0.35) {
+        cap.textContent = 'LENS BROKEN · FALSE "CLEAR"';
+        cap.setAttribute('fill', '#EA594B');
+      } else if (slideIn > 0.5) {
+        cap.textContent = 'RED LENS OVER WHITE LAMP';
+        cap.setAttribute('fill', '#F4F3EE');
+      } else {
+        cap.textContent = '1840 · WHITE = GO';
+        cap.setAttribute('fill', '#F4F3EE');
+      }
+    }
+  },
+
+  // 5. 39.00 - 52.25 | Switch to Green: Optical Beam Attenuation in Fog + Overlapping Street Lights
+  {
+    id: 's5', start: 39.00, end: 52.25, dark: 0,
+    enterVec: [120, 0], exitVec: [-120, 0],
+    beats: [
+      { start: 39.20, end: 41.55, rows: [
+        buildWords(39.25, 41.35, [{ text: 'So,' }, { text: 'railways' }, { text: 'switched' }, { text: 'to' }, { text: 'green.', s: 'green' }])
+      ]},
+      { start: 41.55, end: 43.85, rows: [
+        buildWords(41.70, 43.65, [{ text: 'But' }, { text: 'green' }, { text: 'came' }, { text: 'with' }, { text: 'a' }, { text: 'minus.', s: 'serif' }])
+      ]},
+      { start: 43.85, end: 48.35, rows: [
+        buildWords(44.05, 46.15, [{ text: 'Green', s: 'green' }, { text: 'does' }, { text: 'not' }, { text: 'cut' }]),
+        buildWords(46.20, 48.20, [{ text: 'through' }, { text: 'fog' }, { text: 'as' }, { text: 'strongly' }, { text: 'as' }, { text: 'red,', s: 'red' }])
+      ]},
+      { start: 48.35, end: 52.25, rows: [
+        buildWords(48.45, 50.25, [{ text: 'and' }, { text: 'early' }, { text: 'versions' }, { text: 'got' }]),
+        buildWords(50.30, 52.05, [{ text: 'confused', s: 'b' }, { text: 'with' }, { text: 'other' }, { text: 'lights.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="980" height="820" viewBox="0 0 980 820">
+          <defs>
+            <linearGradient id="s5-red-cone" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#C83E31" stop-opacity="0.72"/>
+              <stop offset="100%" stop-color="#C83E31" stop-opacity="0.10"/>
+            </linearGradient>
+            <linearGradient id="s5-grn-cone" x1="0%" y1="50%" x2="100%" y2="50%">
+              <stop offset="0%" stop-color="#1E7A5A" stop-opacity="0.68"/>
+              <stop offset="60%" stop-color="#1E7A5A" stop-opacity="0.04"/>
+              <stop offset="100%" stop-color="#1E7A5A" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Phase A (lt 0..4.5): Single large Green Disc rising cleanly -->
+          <g id="s5-phaseA">
+            <circle cx="490" cy="400" r="136" fill="#1E7A5A"/>
+            <text x="490" y="590" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#1E7A5A" letter-spacing="3">NEW STANDARD · GREEN</text>
+          </g>
+
+          <!-- Phase B (lt 4.5..9.2): Pure Optical Beams in Mist (Red reaches far, Green fades early) -->
+          <g id="s5-phaseB" opacity="0">
+            <circle cx="150" cy="275" r="44" fill="#C83E31"/>
+            <polygon id="s5-rb" points="195,250 860,185 860,365 195,300" fill="url(#s5-red-cone)"/>
+            <text x="150" y="205" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#C83E31">RED</text>
+
+            <circle cx="150" cy="515" r="44" fill="#1E7A5A"/>
+            <polygon id="s5-gb" points="195,490 610,435 610,595 195,540" fill="url(#s5-grn-cone)"/>
+            <text x="150" y="445" text-anchor="middle" font-family="JetBrains Mono" font-size="22" font-weight="600" fill="#1E7A5A">GREEN</text>
+            <text x="680" y="522" font-family="Instrument Serif" font-style="italic" font-size="38" fill="#525257">fades in fog</text>
+          </g>
+
+          <!-- Phase C (lt 9.2..13.2): Confused with street & warm lamp circles -->
+          <g id="s5-phaseC" opacity="0">
+            <circle cx="310" cy="310" r="54" fill="#D4881E" opacity="0.55"/>
+            <circle cx="650" cy="285" r="48" fill="#E0A13A" opacity="0.50"/>
+            <circle cx="240" cy="515" r="42" fill="#89A894" opacity="0.60"/>
+            <circle cx="690" cy="510" r="58" fill="#D4881E" opacity="0.52"/>
+            <circle id="s5-sig-mix" cx="485" cy="400" r="64" fill="#2A8C64"/>
+            <text x="485" y="640" text-anchor="middle" font-family="JetBrains Mono" font-size="21" font-weight="600" fill="#6E6E73" letter-spacing="3">BLENDS WITH STREET LIGHTS</text>
+          </g>
+        </svg>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 39.00;
+      const pAB = easeInOutCubic(norm(lt, 4.3, 5.0));
+      const pBC = easeInOutCubic(norm(lt, 8.9, 9.6));
+
+      const phA = document.getElementById('s5-phaseA');
+      const phB = document.getElementById('s5-phaseB');
+      const phC = document.getElementById('s5-phaseC');
+
+      const enterA = easeOutBack(norm(lt, 0.0, 0.7));
+      phA.setAttribute('opacity', (1 - pAB).toFixed(2));
+      phA.setAttribute('transform', `translate(490, 400) scale(${lerp(0.75, 1, enterA).toFixed(3)}) translate(-490, -400)`);
+
+      phB.setAttribute('opacity', (pAB * (1 - pBC)).toFixed(2));
+      phC.setAttribute('opacity', pBC.toFixed(2));
+      const drift = Math.sin(t * 2.2) * 14;
+      phC.setAttribute('transform', `translate(${drift.toFixed(1)}, 0)`);
+    }
+  },
+
+  // 6. 52.25 - 60.00 | Clean Minimalist 3-Light Signal + Blue-Green Optical Tuning
+  {
+    id: 's6', start: 52.25, end: 60.00, dark: 0,
+    enterVec: [120, 0], exitVec: [-120, 0],
+    beats: [
+      { start: 52.40, end: 56.55, rows: [
+        buildWords(52.45, 54.45, [{ text: 'Engineers' }, { text: 'added' }, { text: 'yellow', s: 'amber' }]),
+        buildWords(54.50, 56.45, [{ text: 'as' }, { text: 'a' }, { text: 'clear' }, { text: 'warning', s: 'serif' }, { text: 'in' }, { text: 'between,' }])
+      ]},
+      { start: 56.55, end: 60.00, rows: [
+        buildWords(56.70, 58.30, [{ text: 'and' }, { text: 'tuned' }, { text: 'green' }, { text: 'toward' }]),
+        buildWords(58.35, 59.85, [{ text: 'a' }, { text: 'cleaner' }, { text: 'blue-green', s: 'teal' }, { text: 'shade.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="920" height="820" viewBox="0 0 920 820">
+          <!-- Pure solid matte charcoal traffic housing (zero extra SaaS UI) -->
+          <rect x="330" y="95" width="260" height="585" rx="130" fill="#161618"/>
+
+          <!-- Red lens -->
+          <circle cx="460" cy="220" r="72" fill="#C83E31"/>
+
+          <!-- Amber/Yellow warning lens popping into place -->
+          <circle id="s6-amber" cx="460" cy="388" r="72" fill="#D4881E" style="transform-origin:460px 388px;"/>
+
+          <!-- Green lens tuning smoothly toward clean Blue-Green -->
+          <circle id="s6-green" cx="460" cy="556" r="72" fill="#1E7A5A"/>
+
+          <!-- Subtle floating wavelength scale line below signal (no UI card!) -->
+          <g id="s6-tune" opacity="0">
+            <line x1="250" y1="742" x2="670" y2="742" stroke="rgba(22,22,24,0.20)" stroke-width="4" stroke-linecap="round"/>
+            <line x1="250" y1="742" x2="670" y2="742" stroke="url(#s6-grad)" stroke-width="6" stroke-linecap="round"/>
+            <circle id="s6-dot" cx="310" cy="742" r="14" fill="#161618"/>
+            <text x="235" y="749" text-anchor="end" font-family="JetBrains Mono" font-size="21" font-weight="600" fill="#525257">530 NM</text>
+            <text x="686" y="749" text-anchor="start" font-family="JetBrains Mono" font-size="21" font-weight="600" fill="#0D8B82">500 NM</text>
+          </g>
+          <defs>
+            <linearGradient id="s6-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1E7A5A"/>
+              <stop offset="100%" stop-color="#0D8B82"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 52.25;
+      const ambP = easeOutBack(norm(lt, 1.15, 1.95));
+      const amb = document.getElementById('s6-amber');
+      amb.style.opacity = clamp(ambP * 2);
+      amb.style.transform = `scale(${lerp(0.15, 1, ambP).toFixed(3)})`;
+
+      const tuneIn = easeOutExpo(norm(lt, 3.8, 4.4));
+      document.getElementById('s6-tune').setAttribute('opacity', tuneIn.toFixed(2));
+
+      const shift = easeInOutCubic(norm(lt, 4.4, 6.7));
+      document.getElementById('s6-dot').setAttribute('cx', lerp(310, 620, shift).toFixed(1));
+      // Smoothly interpolate color from #1E7A5A -> #0D8B82
+      const r = Math.round(lerp(30, 13, shift));
+      const g = Math.round(lerp(122, 139, shift));
+      const b = Math.round(lerp(90, 130, shift));
+      document.getElementById('s6-green').setAttribute('fill', `rgb(${r},${g},${b})`);
+    }
+  },
+
+  // 7. 60.00 - 66.15 | Editorial Loop Finale: 3 Lenses Align Into Light Physics Orbits
+  {
+    id: 's7', start: 60.00, end: 66.15, dark: 0,
+    enterVec: [0, 0], exitVec: [0, 0],
+    beats: [
+      { start: 60.10, end: 61.90, rows: [
+        buildWords(60.15, 61.70, [{ text: 'Not' }, { text: 'a' }, { text: 'random' }, { text: 'choice' }, { text: 'at' }, { text: 'all.' }])
+      ]},
+      { start: 61.90, end: 64.65, rows: [
+        buildWords(61.95, 63.35, [{ text: 'Just' }, { text: 'light physics', s: 'serif' }]),
+        buildWords(63.40, 64.55, [{ text: 'solving' }, { text: 'human' }, { text: 'mistakes,' }])
+      ]},
+      { start: 64.65, end: 66.15, rows: [
+        buildWords(64.75, 65.85, [{ text: 'right' }, { text: 'down' }, { text: 'to...', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <svg width="920" height="820" viewBox="0 0 920 820">
+          <!-- Thin clean geometric orbits -->
+          <circle id="s7-orb1" cx="460" cy="400" r="190" fill="none" stroke="rgba(22,22,24,0.18)" stroke-width="2" stroke-dasharray="10 8"/>
+          <circle id="s7-orb2" cx="460" cy="400" r="275" fill="none" stroke="rgba(22,22,24,0.10)" stroke-width="1.5"/>
+
+          <!-- 3 Pure Signal Discs orbiting into alignment -->
+          <circle id="s7-d1" cx="460" cy="210" r="34" fill="#C83E31"/>
+          <circle id="s7-d2" cx="625" cy="495" r="34" fill="#D4881E"/>
+          <circle id="s7-d3" cx="295" cy="495" r="34" fill="#0D8B82"/>
+
+          <!-- Editorial Serif + Sans Title floating cleanly in center -->
+          <text x="460" y="388" text-anchor="middle" font-family="Instrument Serif" font-style="italic" font-size="82" fill="#161618">Light</text>
+          <text x="460" y="458" text-anchor="middle" font-family="Inter" font-weight="800" font-size="60" letter-spacing="-2" fill="#161618">Physics</text>
+        </svg>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 60.00;
+      const p = easeOutExpo(norm(lt, 0.0, 0.85));
+      const rot = lt * 0.48;
+      const R = lerp(110, 190, p);
+      [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3].forEach((offset, idx) => {
+        const ang = rot + offset - Math.PI / 2;
+        const cx = 460 + Math.cos(ang) * R;
+        const cy = 400 + Math.sin(ang) * R;
+        const el = document.getElementById(`s7-d${idx + 1}`);
+        el.setAttribute('cx', cx.toFixed(1));
+        el.setAttribute('cy', cy.toFixed(1));
+      });
+      document.getElementById('s7-orb1').setAttribute('r', R.toFixed(1));
+    }
+  }
+];
+
+// ==================== INITIALIZE DOM ====================
+const root = document.getElementById('scenes-root');
+root.innerHTML = SCENES.map(s => `
+  <div id="scene-${s.id}" class="scene ${s.dark ? 'dark' : ''}" style="opacity:0;">
+    ${s.html()}
+    <div class="cap-stage">
+      ${renderBeatsHTML(s.id, s.beats)}
+    </div>
+  </div>
+`).join('');
+SCENES.forEach(s => s.init && s.init());
+
+// ==================== DETERMINISTIC FRAME RENDERER ====================
+const TOTAL_DURATION = 66.10;
+window.renderFrame = function(t) {
+  document.getElementById('bg-lines').style.transform = `translate(${(-t * 4.2 % 72).toFixed(2)}px, ${(-t * 2.8 % 72).toFixed(2)}px)`;
+
+  // Smoothly crossfade dark backdrop for atmospheric fog/lantern scenes (s3 & s4: 14.00 .. 39.00)
+  const darkIn = easeInOutCubic(norm(t, 13.75, 14.30));
+  const darkOut = 1 - easeInOutCubic(norm(t, 38.75, 39.30));
+  const darkLevel = darkIn * darkOut;
+  document.getElementById('dark-canvas').style.opacity = darkLevel.toFixed(3);
+  document.getElementById('prog-fill').style.background = darkLevel > 0.5 ? '#F4F3EE' : '#161618';
+  document.getElementById('prog-fill').style.width = `${clamp(t / TOTAL_DURATION) * 100}%`;
+
+  const TRANS = 0.34;
+  for (const s of SCENES) {
+    const el = document.getElementById(`scene-${s.id}`);
+    const active = t >= s.start - 0.05 && t <= s.end + TRANS;
+    if (!active) {
+      el.style.opacity = '0';
+      continue;
+    }
+
+    let op = 1, tx = 0, ty = 0, sc = 1;
+    if (t < s.start + TRANS && s.start > 0) {
+      const p = easeOutExpo(norm(t, s.start, s.start + TRANS));
+      op = p;
+      tx = lerp(s.enterVec[0], 0, p);
+      ty = lerp(s.enterVec[1], 0, p);
+      sc = lerp(0.96, 1, p);
+    }
+    if (t > s.end - 0.04) {
+      const p = easeInOutCubic(norm(t, s.end - 0.04, s.end + TRANS - 0.04));
+      op = 1 - p;
+      tx = lerp(0, s.exitVec[0], p);
+      ty = lerp(0, s.exitVec[1], p);
+      sc = lerp(1, 0.96, p);
+    }
+
+    el.style.opacity = clamp(op).toFixed(3);
+    el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+
+    if (s.animate) s.animate(t);
+    animateBeats(t, s.id, s.beats);
+  }
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

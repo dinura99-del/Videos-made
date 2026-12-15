@@ -1,0 +1,6 @@
+{
+  "name": "Acoustic Perception — Motion Graphic Short",
+  "description": "9:16 editorial motion graphic Short rendered with Node.js, Chromium, and FFmpeg synced to ElevenLabs voiceover.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

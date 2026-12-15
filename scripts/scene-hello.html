@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FFFFFF;
+    color: #0F1115;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  /* Pure spotless white — no noisy grid, no warm beige, no harsh lines */
+  #prog-track {
+    position: absolute;
+    top: 72px;
+    left: 84px;
+    right: 84px;
+    height: 4px;
+    background: #F1F5F9;
+    border-radius: 99px;
+    z-index: 30;
+    overflow: hidden;
+  }
+  #prog-fill {
+    height: 100%;
+    width: 0%;
+    background: #0F1115;
+    border-radius: 99px;
+  }
+
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .art-stage {
+    position: absolute;
+    top: 120px;
+    left: 0;
+    width: 1080px;
+    height: 890px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1100px;
+  }
+
+  /* YouTube Shorts Safe-Zone Kinetic Captions (y = 1055..1295, bottom 30% completely clear) */
+  .cap-stage {
+    position: absolute;
+    top: 1055px;
+    left: 76px;
+    width: 928px;
+    height: 245px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .cap-beat {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    will-change: transform, opacity;
+  }
+
+  .cap-row {
+    font-size: 56px;
+    line-height: 1.18;
+    letter-spacing: -0.036em;
+    font-weight: 600;
+    color: #0F1115;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 4px 14px;
+  }
+
+  .cw {
+    display: inline-block;
+    will-change: transform, opacity;
+  }
+  .cw.b { font-weight: 800; }
+  .cw.serif {
+    font-family: 'Instrument Serif', Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
+    font-size: 70px;
+    letter-spacing: -0.015em;
+    padding: 0 3px;
+  }
+  /* Strictly Monochrome Black + Slate + Single Cobalt Accent — ZERO red anywhere */
+  .cw.blue { font-weight: 800; color: #2563EB; }
+  .cw.muted { color: #64748B; }
+
+  /* Reusable Prompt-Motion sculptural UI primitives (zero harsh borders, soft physical volume) */
+  .pm-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    will-change: transform, opacity, filter;
+  }
+
+  .pm-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  .pm-mask {
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .island {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    background: #0F1115;
+    color: #FFFFFF;
+    border-radius: 999px;
+    padding: 24px 44px 24px 28px;
+    box-shadow: 0 28px 64px -20px rgba(15, 17, 21, 0.24);
+  }
+
+  .eq-bars {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 54px;
+  }
+  .eq-bar {
+    width: 9px;
+    border-radius: 99px;
+    background: #60A5FA;
+  }
+
+  .seg-track {
+    position: relative;
+    display: flex;
+    align-items: center;
+    background: #F1F5F9;
+    border-radius: 999px;
+    padding: 12px;
+    width: 560px;
+    height: 112px;
+  }
+  .seg-thumb {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 268px;
+    height: 88px;
+    border-radius: 999px;
+    background: #2563EB;
+    box-shadow: 0 12px 28px -8px rgba(37, 99, 235, 0.42);
+  }
+  .seg-item {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    text-align: center;
+    font-size: 36px;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+  }
+
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 680px;
+    background: #F4F5F7;
+    border-radius: 44px;
+    padding: 34px 44px;
+  }
+  .ios-switch {
+    position: relative;
+    width: 132px;
+    height: 76px;
+    border-radius: 999px;
+    background: #2563EB;
+    padding: 8px;
+  }
+  .ios-knob {
+    width: 60px;
+    height: 60px;
+    border-radius: 999px;
+    background: #FFFFFF;
+    box-shadow: 0 6px 16px rgba(15, 17, 21, 0.16);
+  }
+
+  .notif-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 580px;
+    background: #F4F5F7;
+    border-radius: 28px;
+    padding: 24px 34px;
+  }
+
+  .habit-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 22px;
+    width: 720px;
+  }
+  .habit-pill {
+    height: 44px;
+    border-radius: 999px;
+    background: #E2E8F0;
+    will-change: transform, background-color;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog-track"><div id="prog-fill"></div></div>
+  <div id="scenes-root"></div>
+</div>
+
+<script>
+const ICONS = {
+  call: '__ICON_CALL__',
+  bell: '__ICON_BELL__',
+  book: '__ICON_BOOK__',
+};
+
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const norm = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
+const easeOutExpo = (x) => (x === 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x)));
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeInOutCubic = (x) => { x = clamp(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const easeOutBack = (x) => { x = clamp(x); const c1 = 1.35, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+function buildWords(start, end, tokens) {
+  const weights = tokens.map(tk => Math.max(1.2, Math.sqrt((tk.text || '').replace(/[^a-zA-Z0-9]/g, '').length || 2)));
+  const total = weights.reduce((s, w) => s + w, 0);
+  let cur = start;
+  const span = Math.max(0.18, end - start - 0.04);
+  return tokens.map((tk, i) => {
+    const dur = (weights[i] / total) * span;
+    const item = { ...tk, t: cur, dur };
+    cur += dur;
+    return item;
+  });
+}
+
+function renderBeatsHTML(id, beats) {
+  return beats.map((beat, bi) => `
+    <div id="${id}-b-${bi}" class="cap-beat" style="opacity:0;">
+      ${beat.rows.map((row, ri) => `
+        <div class="cap-row">
+          ${row.map((w, wi) => `<span id="${id}-w-${bi}-${ri}-${wi}" class="cw ${w.s || ''}">${w.text}</span>`).join('')}
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function animateBeats(t, id, beats) {
+  beats.forEach((beat, bi) => {
+    const el = document.getElementById(`${id}-b-${bi}`);
+    if (!el) return;
+    const enter = easeOutExpo(norm(t, beat.start - 0.13, beat.start + 0.14));
+    const exit = beat.end !== undefined ? 1 - easeInOutCubic(norm(t, beat.end - 0.13, beat.end + 0.10)) : 1;
+    const op = clamp(enter * exit);
+    el.style.opacity = op.toFixed(3);
+    if (op <= 0.01) {
+      el.style.visibility = 'hidden';
+      return;
+    }
+    el.style.visibility = 'visible';
+    const yShift = lerp(16, 0, enter) + (beat.end !== undefined ? lerp(0, -14, 1 - exit) : 0);
+    el.style.transform = `translateY(${yShift.toFixed(1)}px)`;
+
+    beat.rows.forEach((row, ri) => {
+      row.forEach((w, wi) => {
+        const wEl = document.getElementById(`${id}-w-${bi}-${ri}-${wi}`);
+        if (!wEl) return;
+        const wp = easeOutCubic(norm(t, w.t - 0.04, w.t + 0.14));
+        wEl.style.opacity = lerp(0.28, 1, wp).toFixed(3);
+        wEl.style.transform = `translateY(${lerp(9, 0, wp).toFixed(1)}px) scale(${lerp(0.95, 1, wp).toFixed(3)})`;
+      });
+    });
+  });
+}
+
+// ==================== 7 PROMPT-MOTION FLUID SCENES (PURE WHITE, ZERO LINES, ZERO RED) ====================
+const SCENES = [
+  // 1. 0.00 - 7.40 | Dynamic Island Live Call Capsule -> Depth-Blur Kinetic Rejection of "Hello"
+  {
+    id: 's1', start: 0.00, end: 7.40,
+    beats: [
+      { start: 0.04, end: 3.55, rows: [
+        buildWords(0.06, 1.78, [{ text: "You've" }, { text: 'said' }, { text: 'hello', s: 'blue' }, { text: 'into' }]),
+        buildWords(1.80, 3.40, [{ text: 'a' }, { text: 'phone' }, { text: 'thousands', s: 'serif' }, { text: 'of' }, { text: 'times.' }])
+      ]},
+      { start: 3.65, end: 7.40, rows: [
+        buildWords(3.75, 5.25, [{ text: 'The' }, { text: 'man' }, { text: 'who' }, { text: 'invented' }, { text: 'it' }]),
+        buildWords(5.28, 7.05, [{ text: "couldn't" }, { text: 'stand', s: 'b' }, { text: 'that' }, { text: 'word.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Apple Dynamic Island Call Capsule with 3D Handset + Live Equalizer + Counter -->
+        <div id="s1-phA" class="pm-layer" style="gap:44px;">
+          <div id="s1-island" class="island">
+            <div style="width:108px;height:108px;border-radius:28px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:8px;flex-shrink:0;">
+              <img src="${ICONS.call}" alt="" style="width:92px;height:92px;object-fit:contain;" />
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:210px;">
+              <span style="font-size:20px;font-weight:600;color:#94A3B8;letter-spacing:0.06em;text-transform:uppercase;">Active Call</span>
+              <span style="font-size:48px;font-weight:800;letter-spacing:-0.03em;line-height:1;">"Hello?"</span>
+            </div>
+            <div class="eq-bars">
+              <div id="s1-eq0" class="eq-bar" style="height:22px;"></div>
+              <div id="s1-eq1" class="eq-bar" style="height:44px;"></div>
+              <div id="s1-eq2" class="eq-bar" style="height:32px;"></div>
+              <div id="s1-eq3" class="eq-bar" style="height:20px;"></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;align-items:center;gap:8px;">
+            <div id="s1-counter" style="font-size:88px;font-weight:800;letter-spacing:-0.04em;font-variant-numeric:tabular-nums;color:#0F1115;">0×</div>
+            <div class="pm-pill" style="color:#64748B;font-size:19px;">SPOKEN IN A LIFETIME</div>
+          </div>
+        </div>
+
+        <!-- Phase B: Sculptural 3D-Receding Depth-Blur "Hello" (ZERO slash line, ZERO red) -->
+        <div id="s1-phB" class="pm-layer" style="opacity:0;gap:34px;">
+          <div id="s1-hello-3d" style="font-size:196px;font-weight:800;letter-spacing:-0.055em;line-height:0.95;color:#0F1115;will-change:transform,filter,opacity;">
+            Hello
+          </div>
+          <div id="s1-dismiss-pill" class="pm-pill" style="background:#F1F5F9;color:#475569;padding:16px 34px;opacity:0;">
+            REJECTED BY ITS INVENTOR
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const pop = easeOutBack(norm(t, 0.04, 0.72));
+      const swap = easeInOutCubic(norm(t, 3.55, 4.25));
+
+      const phA = document.getElementById('s1-phA');
+      phA.style.opacity = (clamp(pop * 2) * (1 - swap)).toFixed(3);
+      phA.style.transform = `translateY(${lerp(36, 0, pop) + lerp(0, -32, swap)}px) scale(${(lerp(0.86, 1, pop) * lerp(1, 0.9, swap)).toFixed(3)})`;
+      phA.style.filter = `blur(${(swap * 14).toFixed(1)}px)`;
+
+      // Live organic equalizer bars inside Dynamic Island
+      [0, 1, 2, 3].forEach((i) => {
+        const h = 16 + Math.abs(Math.sin(t * (5.2 + i * 1.1) + i * 1.3)) * 38;
+        document.getElementById(`s1-eq${i}`).style.height = `${h.toFixed(1)}px`;
+      });
+
+      const cProg = easeOutCubic(norm(t, 0.35, 3.25));
+      const val = Math.round(cProg * 10000);
+      document.getElementById('s1-counter').textContent = val >= 10000 ? '10,000+' : `${val.toLocaleString()}×`;
+
+      // Phase B: "Hello" enters crisp, then gracefully recedes & blurs out when Bell rejects it
+      const phB = document.getElementById('s1-phB');
+      phB.style.opacity = swap.toFixed(3);
+
+      const reject = easeInOutCubic(norm(t, 5.15, 6.25));
+      const h3d = document.getElementById('s1-hello-3d');
+      h3d.style.transform = `scale(${lerp(0.88, 1.0, swap) * lerp(1.0, 0.80, reject)}) rotateX(${(reject * 26).toFixed(1)}deg) translateY(${(reject * -18).toFixed(1)}px)`;
+      h3d.style.filter = `blur(${(lerp(12, 0, swap) + reject * 7).toFixed(1)}px)`;
+      h3d.style.opacity = lerp(1, 0.24, reject).toFixed(3);
+
+      const pill = document.getElementById('s1-dismiss-pill');
+      const pillP = easeOutExpo(norm(t, 5.35, 6.05));
+      pill.style.opacity = pillP.toFixed(3);
+      pill.style.transform = `translateY(${lerp(24, 0, pillP).toFixed(1)}px)`;
+    }
+  },
+
+  // 2. 7.40 - 16.90 | Prompt-Motion Masked Typographic Reveal ("Ahoy.") -> Tactile Segmented Switch to Edison ("Hello")
+  {
+    id: 's2', start: 7.40, end: 16.90,
+    beats: [
+      { start: 7.45, end: 11.15, rows: [
+        buildWords(7.50, 9.40, [{ text: 'Alexander' }, { text: 'Graham' }, { text: 'Bell', s: 'b' }]),
+        buildWords(9.45, 11.02, [{ text: 'wanted' }, { text: 'people' }, { text: 'to' }, { text: 'say' }, { text: 'Ahoy', s: 'serif' }])
+      ]},
+      { start: 11.20, end: 13.15, rows: [
+        buildWords(11.30, 12.96, [{ text: 'like' }, { text: 'sailors' }, { text: 'hailing' }, { text: 'a' }, { text: 'ship.' }])
+      ]},
+      { start: 13.40, end: 16.90, rows: [
+        buildWords(13.48, 15.10, [{ text: 'His' }, { text: 'rival,' }, { text: 'Thomas' }, { text: 'Edison,', s: 'blue' }]),
+        buildWords(15.15, 16.50, [{ text: 'had' }, { text: 'another' }, { text: 'idea.', s: 'serif' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Clean Sculptural Masked Type for Bell's "Ahoy" (ZERO wavy lines, ZERO triangle boat) -->
+        <div id="s2-phA" class="pm-layer" style="gap:34px;">
+          <div class="pm-pill" style="background:#F1F5F9;color:#475569;padding:14px 30px;">
+            1876 · ALEXANDER GRAHAM BELL
+          </div>
+
+          <div class="pm-mask" style="height:285px;padding-bottom:24px;">
+            <div id="s2-ahoy-word" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:218px;line-height:1.12;color:#0F1115;letter-spacing:-0.02em;padding:0 18px;">
+              Ahoy.
+            </div>
+          </div>
+
+          <!-- Tactile Morphing Context Pill: SHIP -> PHONE -->
+          <div style="display:inline-flex;align-items:center;gap:18px;background:#F8FAFC;border-radius:999px;padding:16px 36px;">
+            <span style="font-size:24px;font-weight:700;color:#64748B;">Nautical Greeting</span>
+            <span style="width:8px;height:8px;border-radius:99px;background:#2563EB;"></span>
+            <span style="font-size:24px;font-weight:700;color:#0F1115;">Hailing Ships</span>
+          </div>
+        </div>
+
+        <!-- Phase B: Prompt-Motion Tactile Segmented Toggle Sliding from Ahoy -> Hello for Edison -->
+        <div id="s2-phB" class="pm-layer" style="opacity:0;gap:42px;">
+          <div class="pm-pill" style="background:#EFF6FF;color:#2563EB;padding:14px 30px;">
+            1877 · THOMAS EDISON
+          </div>
+
+          <div class="seg-track">
+            <div id="s2-thumb" class="seg-thumb"></div>
+            <div id="s2-opt-a" class="seg-item" style="color:#FFFFFF;">Ahoy</div>
+            <div id="s2-opt-b" class="seg-item" style="color:#64748B;">Hello</div>
+          </div>
+
+          <div style="font-size:34px;font-weight:600;color:#64748B;letter-spacing:-0.02em;">
+            One rival. A different greeting.
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 7.40;
+      const ahoyIn = easeOutExpo(norm(lt, 0.15, 1.15));
+      const swap = easeInOutCubic(norm(lt, 5.85, 6.48));
+
+      const phA = document.getElementById('s2-phA');
+      phA.style.opacity = (1 - swap).toFixed(3);
+      phA.style.transform = `translateY(${(swap * -38).toFixed(1)}px) scale(${lerp(1, 0.92, swap).toFixed(3)})`;
+      phA.style.filter = `blur(${(swap * 14).toFixed(1)}px)`;
+
+      // Smooth upward mask reveal + subtle floating elegance
+      const ahoyEl = document.getElementById('s2-ahoy-word');
+      const drift = Math.sin(t * 2.1) * 5;
+      ahoyEl.style.transform = `translateY(${(lerp(180, 0, ahoyIn) + drift).toFixed(1)}px)`;
+
+      // Phase B: Smooth blur-focus reveal + tactile iOS segmented pill sliding Ahoy -> Hello
+      const phB = document.getElementById('s2-phB');
+      phB.style.opacity = swap.toFixed(3);
+      phB.style.transform = `scale(${lerp(0.92, 1, swap).toFixed(3)})`;
+      phB.style.filter = `blur(${((1 - swap) * 14).toFixed(1)}px)`;
+
+      const slide = easeInOutCubic(norm(lt, 6.95, 7.75));
+      document.getElementById('s2-thumb').style.transform = `translateX(${(slide * 268).toFixed(1)}px)`;
+      document.getElementById('s2-opt-a').style.color = slide > 0.5 ? '#64748B' : '#FFFFFF';
+      document.getElementById('s2-opt-b').style.color = slide > 0.5 ? '#FFFFFF' : '#64748B';
+    }
+  },
+
+  // 3. 16.90 - 25.50 | Tactile iOS Switch Turning Off 3D Call Bell -> Sculpted Solid Volume/Distance Capsule (0 -> 20 ft)
+  {
+    id: 's3', start: 16.90, end: 25.50,
+    beats: [
+      { start: 16.92, end: 19.85, rows: [
+        buildWords(16.95, 18.45, [{ text: 'In' }, { text: '1877,', s: 'b' }, { text: 'Edison' }, { text: 'wrote' }]),
+        buildWords(18.50, 19.80, [{ text: 'that' }, { text: 'phones' }, { text: 'might' }, { text: 'not' }])
+      ]},
+      { start: 19.85, end: 22.15, rows: [
+        buildWords(19.90, 22.05, [{ text: 'even' }, { text: 'need' }, { text: 'a' }, { text: 'call' }, { text: 'bell,', s: 'blue' }])
+      ]},
+      { start: 22.15, end: 25.45, rows: [
+        buildWords(22.20, 23.25, [{ text: 'because' }, { text: 'Hello!', s: 'blue' }]),
+        buildWords(23.35, 25.10, [{ text: 'could' }, { text: 'be' }, { text: 'heard' }, { text: '20' }, { text: 'feet', s: 'b' }, { text: 'away.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Clean Apple Mute Toggle for 3D Bell Icon (ZERO red slash!) -->
+        <div id="s3-phA" class="pm-layer" style="gap:36px;">
+          <div class="pm-pill" style="background:#F1F5F9;color:#475569;padding:14px 30px;">
+            EDISON LETTER · 1877
+          </div>
+
+          <div class="toggle-row">
+            <div style="display:flex;align-items:center;gap:28px;">
+              <img id="s3-bell-img" src="${ICONS.bell}" alt="" style="width:126px;height:126px;object-fit:contain;mix-blend-mode:multiply;will-change:transform,opacity;" />
+              <div style="display:flex;flex-direction:column;gap:4px;">
+                <span style="font-size:40px;font-weight:800;letter-spacing:-0.03em;color:#0F1115;">Call Bell</span>
+                <span id="s3-bell-sub" style="font-size:24px;font-weight:600;color:#2563EB;">Enabled</span>
+              </div>
+            </div>
+            <div id="s3-sw" class="ios-switch">
+              <div id="s3-knob" class="ios-knob" style="transform:translateX(56px);"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Phase B: Sculpted Solid Capsule Distance Meter 0 ft -> 20 ft (ZERO Wi-Fi arcs, ZERO ruler lines!) -->
+        <div id="s3-phB" class="pm-layer" style="opacity:0;gap:38px;">
+          <div class="pm-pill" style="background:#EFF6FF;color:#2563EB;padding:14px 32px;">
+            ACOUSTIC REACH
+          </div>
+
+          <div style="display:flex;align-items:baseline;gap:18px;">
+            <span id="s3-ft-big" style="font-size:176px;font-weight:800;letter-spacing:-0.055em;line-height:0.95;font-variant-numeric:tabular-nums;color:#0F1115;">0</span>
+            <span style="font-size:64px;font-weight:700;color:#2563EB;letter-spacing:-0.03em;">ft</span>
+          </div>
+
+          <!-- Silky solid capsule bar -->
+          <div style="width:680px;height:28px;border-radius:999px;background:#F1F5F9;padding:5px;overflow:hidden;">
+            <div id="s3-bar" style="width:8%;height:100%;border-radius:999px;background:#2563EB;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;width:680px;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;color:#64748B;">
+            <span>"HELLO!"</span>
+            <span style="color:#2563EB;">AUDIBLE ACROSS THE ROOM</span>
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 16.90;
+      const enter = easeOutExpo(norm(lt, 0.0, 0.65));
+      const toggleOff = easeInOutCubic(norm(lt, 2.72, 3.22));
+      const swap = easeInOutCubic(norm(lt, 4.95, 5.55));
+
+      const phA = document.getElementById('s3-phA');
+      phA.style.opacity = (enter * (1 - swap)).toFixed(3);
+      phA.style.transform = `scale(${(lerp(0.92, 1, enter) * lerp(1, 0.92, swap)).toFixed(3)})`;
+      phA.style.filter = `blur(${(swap * 14).toFixed(1)}px)`;
+
+      // Bell gently rings before toggle switches OFF, then dims peacefully
+      const ringWobble = Math.sin(lt * 13) * 7 * (1 - toggleOff);
+      const bell = document.getElementById('s3-bell-img');
+      bell.style.transform = `rotate(${ringWobble.toFixed(1)}deg) scale(${lerp(1, 0.90, toggleOff).toFixed(3)})`;
+      bell.style.opacity = lerp(1, 0.42, toggleOff).toFixed(2);
+
+      // Physical iOS toggle knob slides ON (56px) -> OFF (0px)
+      document.getElementById('s3-knob').style.transform = `translateX(${lerp(56, 0, toggleOff).toFixed(1)}px)`;
+      const r = Math.round(lerp(37, 203, toggleOff));
+      const g = Math.round(lerp(99, 213, toggleOff));
+      const b = Math.round(lerp(235, 225, toggleOff));
+      document.getElementById('s3-sw').style.background = `rgb(${r},${g},${b})`;
+      const sub = document.getElementById('s3-bell-sub');
+      sub.textContent = toggleOff > 0.5 ? 'Not Needed' : 'Enabled';
+      sub.style.color = toggleOff > 0.5 ? '#64748B' : '#2563EB';
+
+      // Phase B: Solid capsule meter sweeps smoothly 0 -> 20 ft
+      const phB = document.getElementById('s3-phB');
+      phB.style.opacity = swap.toFixed(3);
+      phB.style.transform = `scale(${lerp(0.92, 1, swap).toFixed(3)})`;
+      phB.style.filter = `blur(${((1 - swap) * 14).toFixed(1)}px)`;
+
+      const reach = easeOutExpo(norm(lt, 5.25, 7.60));
+      document.getElementById('s3-ft-big').textContent = String(Math.round(reach * 20));
+      document.getElementById('s3-bar').style.width = `${lerp(8, 100, reach).toFixed(1)}%`;
+    }
+  },
+
+  // 4. 25.50 - 38.30 | Rack-Focus Depth Cascade ("Not New." -> "Hallo!" -> "Hollo!") -> Clean Timeline Scrub Pill
+  {
+    id: 's4', start: 25.50, end: 38.30,
+    beats: [
+      { start: 25.60, end: 28.85, rows: [
+        buildWords(25.65, 26.75, [{ text: "Here's" }, { text: 'the' }, { text: 'twist:', s: 'b' }]),
+        buildWords(27.05, 28.75, [{ text: 'Hello', s: 'blue' }, { text: "wasn't" }, { text: 'even' }, { text: 'new.' }])
+      ]},
+      { start: 29.05, end: 32.80, rows: [
+        buildWords(29.12, 30.85, [{ text: 'People' }, { text: 'had' }, { text: 'shouted' }, { text: 'versions' }]),
+        buildWords(30.90, 32.70, [{ text: 'across' }, { text: 'fields', s: 'serif' }, { text: 'for' }, { text: 'centuries.' }])
+      ]},
+      { start: 32.95, end: 34.80, rows: [
+        buildWords(33.00, 33.75, [{ text: 'Hallo!', s: 'serif' }]),
+        buildWords(34.00, 34.72, [{ text: 'Hollo!', s: 'blue' }])
+      ]},
+      { start: 34.92, end: 38.25, rows: [
+        buildWords(34.98, 36.45, [{ text: 'long' }, { text: 'before' }, { text: 'a' }, { text: 'single' }]),
+        buildWords(36.50, 37.95, [{ text: 'phone' }, { text: 'wire', s: 'b' }, { text: 'existed.' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Rack-Focus Reveal "Not New." -->
+        <div id="s4-phA" class="pm-layer" style="gap:24px;">
+          <div class="pm-pill" style="background:#EFF6FF;color:#2563EB;padding:14px 30px;">THE TWIST</div>
+          <div id="s4-notnew" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:178px;line-height:0.95;color:#0F1115;">
+            Not new.
+          </div>
+        </div>
+
+        <!-- Phase B: Cinematic 3D Depth-of-Field Word Cascade (ZERO wireframe circles, ZERO hill lines!) -->
+        <div id="s4-phB" class="pm-layer" style="opacity:0;">
+          <div id="s4-echo1" style="position:absolute;font-family:'Instrument Serif',serif;font-style:italic;font-size:184px;color:#0F1115;will-change:transform,filter,opacity;">
+            Hallo!
+          </div>
+          <div id="s4-echo2" style="position:absolute;font-family:'Inter',sans-serif;font-weight:800;font-size:168px;letter-spacing:-0.05em;color:#2563EB;opacity:0;will-change:transform,filter,opacity;">
+            Hollo!
+          </div>
+          <div class="pm-pill" style="position:absolute;top:125px;background:#F1F5F9;color:#475569;padding:12px 28px;">
+            SHOUTED ACROSS FIELDS · 1500s–1800s
+          </div>
+        </div>
+
+        <!-- Phase C: Clean Minimalist Era Scrub Bar (ZERO stick-figure phone poles!) -->
+        <div id="s4-phC" class="pm-layer" style="opacity:0;gap:42px;">
+          <div id="s4-year" style="font-size:148px;font-weight:800;letter-spacing:-0.05em;font-variant-numeric:tabular-nums;color:#0F1115;">1500s</div>
+
+          <div style="position:relative;width:700px;height:24px;border-radius:999px;background:#F1F5F9;padding:4px;">
+            <div id="s4-scrub-fill" style="width:12%;height:100%;border-radius:999px;background:#0F1115;"></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;width:700px;font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;color:#64748B;">
+            <span>CENTURIES OLD</span>
+            <span style="color:#2563EB;">1876 · FIRST PHONE</span>
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 25.50;
+      const focusA = easeOutExpo(norm(lt, 0.05, 0.85));
+      const toB = easeInOutCubic(norm(lt, 3.25, 3.85));
+      const toC = easeInOutCubic(norm(lt, 9.40, 9.95));
+
+      const phA = document.getElementById('s4-phA');
+      phA.style.opacity = (focusA * (1 - toB)).toFixed(3);
+      phA.style.transform = `scale(${(lerp(1.12, 1, focusA) * lerp(1, 0.9, toB)).toFixed(3)})`;
+      phA.style.filter = `blur(${(lerp(14, 0, focusA) + toB * 14).toFixed(1)}px)`;
+
+      // Phase B: Depth-of-field Echo Cascade ("Hallo!" at lt=7.45, "Hollo!" at lt=8.48)
+      const phB = document.getElementById('s4-phB');
+      phB.style.opacity = (toB * (1 - toC)).toFixed(3);
+
+      const h1Focus = easeOutExpo(norm(lt, 3.7, 4.6));
+      const h1Pop = easeOutExpo(norm(lt, 7.42, 7.95));
+      const h2In = easeOutExpo(norm(lt, 8.42, 8.98));
+
+      const e1 = document.getElementById('s4-echo1');
+      const e1Scale = lerp(0.84, 1.0, h1Focus) * lerp(1, 1.06, h1Pop) * lerp(1, 0.72, h2In);
+      const e1Y = lerp(35, 0, h1Focus) + lerp(0, -130, h2In);
+      const e1Blur = lerp(10, 0, h1Focus) + h2In * 9;
+      e1.style.transform = `translateY(${e1Y.toFixed(1)}px) scale(${e1Scale.toFixed(3)})`;
+      e1.style.filter = `blur(${e1Blur.toFixed(1)}px)`;
+      e1.style.opacity = lerp(0.88, 0.24, h2In).toFixed(3);
+
+      const e2 = document.getElementById('s4-echo2');
+      e2.style.opacity = h2In.toFixed(3);
+      e2.style.transform = `translateY(${lerp(90, 40, h2In).toFixed(1)}px) scale(${lerp(0.82, 1.04, h2In).toFixed(3)})`;
+      e2.style.filter = `blur(${((1 - h2In) * 14).toFixed(1)}px)`;
+
+      // Phase C: Clean Century Timeline Scrub Bar (1500s -> 1876)
+      const phC = document.getElementById('s4-phC');
+      phC.style.opacity = toC.toFixed(3);
+      phC.style.transform = `scale(${lerp(0.92, 1, toC).toFixed(3)})`;
+      phC.style.filter = `blur(${((1 - toC) * 12).toFixed(1)}px)`;
+
+      const scrub = easeInOutCubic(norm(lt, 9.85, 12.15));
+      const yr = Math.round(lerp(1500, 1876, scrub));
+      document.getElementById('s4-year').textContent = scrub < 0.15 ? '1500s' : String(yr);
+      document.getElementById('s4-scrub-fill').style.width = `${lerp(12, 100, scrub).toFixed(1)}%`;
+      document.getElementById('s4-scrub-fill').style.background = scrub > 0.82 ? '#2563EB' : '#0F1115';
+    }
+  },
+
+  // 5. 38.30 - 50.90 | 3D Phone Book -> Spring Notification Stack ("Hello?") -> Hypnotic Flowing Pill Wave
+  {
+    id: 's5', start: 38.30, end: 50.90,
+    beats: [
+      { start: 38.36, end: 40.85, rows: [
+        buildWords(38.40, 40.62, [{ text: 'So' }, { text: 'why' }, { text: 'did' }, { text: "Edison's", s: 'blue' }, { text: 'word' }, { text: 'win?' }])
+      ]},
+      { start: 41.05, end: 43.65, rows: [
+        buildWords(41.12, 42.35, [{ text: 'The' }, { text: 'first' }, { text: 'phone' }, { text: 'books', s: 'b' }]),
+        buildWords(42.40, 43.55, [{ text: 'told' }, { text: 'people' }, { text: 'to' }, { text: 'say' }, { text: 'it,' }])
+      ]},
+      { start: 43.75, end: 46.50, rows: [
+        buildWords(43.80, 45.10, [{ text: 'and' }, { text: 'operators', s: 'blue' }, { text: 'repeated' }]),
+        buildWords(45.15, 46.35, [{ text: 'it' }, { text: 'on' }, { text: 'every' }, { text: 'call.' }])
+      ]},
+      { start: 46.70, end: 50.85, rows: [
+        buildWords(46.78, 48.75, [{ text: 'Millions', s: 'serif' }, { text: 'of' }, { text: 'tiny' }, { text: 'habits,' }]),
+        buildWords(48.95, 50.60, [{ text: 'all' }, { text: 'pointing' }, { text: 'the' }, { text: 'same' }, { text: 'way.', s: 'blue' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <!-- Phase A: Masked Kinetic Question -->
+        <div id="s5-phA" class="pm-layer">
+          <div class="pm-mask" style="height:255px;padding-bottom:22px;">
+            <div id="s5-why" style="font-family:'Instrument Serif',serif;font-style:italic;font-size:180px;line-height:1.12;color:#0F1115;padding:0 16px;">Why?</div>
+          </div>
+        </div>
+
+        <!-- Phase B: Crisp 3D Phone Book Icon (3dicons.co) + Sculpted Directory Pill -->
+        <div id="s5-phB" class="pm-layer" style="opacity:0;gap:28px;">
+          <img src="${ICONS.book}" alt="" style="width:290px;height:290px;object-fit:contain;mix-blend-mode:multiply;" />
+          <div style="font-size:44px;font-weight:800;letter-spacing:-0.035em;color:#0F1115;">1878 Phone Book</div>
+          <div class="pm-pill" style="background:#EFF6FF;color:#2563EB;padding:14px 32px;">PAGE 1 · SAY "HELLO"</div>
+        </div>
+
+        <!-- Phase C: Tactile Apple Notification Cascade (Operators Repeating Every Call — ZERO spiderweb lines!) -->
+        <div id="s5-phC" class="pm-layer" style="opacity:0;gap:18px;">
+          <div id="s5-c0" class="notif-chip" style="opacity:0;">
+            <span style="font-size:28px;font-weight:700;color:#0F1115;">Operator #01</span>
+            <span class="pm-pill" style="background:#2563EB;color:#FFFFFF;padding:10px 24px;font-size:18px;">"HELLO"</span>
+          </div>
+          <div id="s5-c1" class="notif-chip" style="opacity:0;">
+            <span style="font-size:28px;font-weight:700;color:#0F1115;">Operator #02</span>
+            <span class="pm-pill" style="background:#2563EB;color:#FFFFFF;padding:10px 24px;font-size:18px;">"HELLO"</span>
+          </div>
+          <div id="s5-c2" class="notif-chip" style="opacity:0;">
+            <span style="font-size:28px;font-weight:700;color:#0F1115;">Operator #03</span>
+            <span class="pm-pill" style="background:#2563EB;color:#FFFFFF;padding:10px 24px;font-size:18px;">"HELLO"</span>
+          </div>
+          <div id="s5-c3" class="notif-chip" style="opacity:0;">
+            <span style="font-size:28px;font-weight:700;color:#0F1115;">Operator #04</span>
+            <span class="pm-pill" style="background:#0F1115;color:#FFFFFF;padding:10px 24px;font-size:18px;">EVERY CALL</span>
+          </div>
+        </div>
+
+        <!-- Phase D: Sculpted Pill-Capsule Wave Matrix Sliding Right in Unison (ZERO stick arrows!) -->
+        <div id="s5-phD" class="pm-layer" style="opacity:0;gap:38px;">
+          <div id="s5-grid" class="habit-grid"></div>
+          <div class="pm-pill" style="background:#EFF6FF;color:#2563EB;padding:14px 32px;">MILLIONS ALIGNED</div>
+        </div>
+      </div>
+    `,
+    init: () => {
+      let pills = '';
+      for (let i = 0; i < 25; i++) {
+        pills += `<div id="s5-hp-${i}" class="habit-pill"></div>`;
+      }
+      document.getElementById('s5-grid').innerHTML = pills;
+    },
+    animate: (t) => {
+      const lt = t - 38.30;
+      const whyIn = easeOutExpo(norm(lt, 0.08, 0.85));
+      const pAB = easeInOutCubic(norm(lt, 2.35, 2.88));
+      const pBC = easeInOutCubic(norm(lt, 5.15, 5.68));
+      const pCD = easeInOutCubic(norm(lt, 8.15, 8.68));
+
+      const phA = document.getElementById('s5-phA');
+      phA.style.opacity = (1 - pAB).toFixed(3);
+      phA.style.filter = `blur(${(pAB * 12).toFixed(1)}px)`;
+      document.getElementById('s5-why').style.transform = `translateY(${lerp(170, 0, whyIn).toFixed(1)}px)`;
+
+      const phB = document.getElementById('s5-phB');
+      phB.style.opacity = (pAB * (1 - pBC)).toFixed(3);
+      phB.style.transform = `scale(${(lerp(0.86, 1, pAB) * lerp(1, 0.92, pBC)).toFixed(3)})`;
+      phB.style.filter = `blur(${(((1 - pAB) + pBC) * 10).toFixed(1)}px)`;
+
+      const phC = document.getElementById('s5-phC');
+      phC.style.opacity = (pBC * (1 - pCD)).toFixed(3);
+      phC.style.filter = `blur(${(pCD * 12).toFixed(1)}px)`;
+      [0, 1, 2, 3].forEach((i) => {
+        const cp = easeOutBack(norm(lt, 5.45 + i * 0.42, 6.05 + i * 0.42));
+        const chip = document.getElementById(`s5-c${i}`);
+        chip.style.opacity = clamp(cp * 1.4).toFixed(3);
+        chip.style.transform = `translateY(${lerp(34, 0, cp).toFixed(1)}px) scale(${lerp(0.92, 1, cp).toFixed(3)})`;
+      });
+
+      const phD = document.getElementById('s5-phD');
+      phD.style.opacity = pCD.toFixed(3);
+      for (let i = 0; i < 25; i++) {
+        const col = i % 5;
+        const row = Math.floor(i / 5);
+        const delay = col * 0.16 + row * 0.06;
+        const wave = easeOutExpo(norm(lt, 9.05 + delay, 10.35 + delay));
+        const el = document.getElementById(`s5-hp-${i}`);
+        const seedRot = ((i * 53) % 70) - 35;
+        el.style.transform = `translateX(${lerp(-24, 18, wave).toFixed(1)}px) rotate(${lerp(seedRot, 0, wave).toFixed(1)}deg) scaleX(${lerp(0.65, 1.06, wave).toFixed(3)})`;
+        const r = Math.round(lerp(226, 37, wave));
+        const g = Math.round(lerp(232, 99, wave));
+        const b = Math.round(lerp(240, 235, wave));
+        el.style.background = `rgb(${r},${g},${b})`;
+      }
+    }
+  },
+
+  // 6. 50.90 - 54.30 | Prompt-Motion Sculptural Contrast Tiles: Bell (Muted Surface) -> Edison (Solid Cobalt Focus)
+  {
+    id: 's6', start: 50.90, end: 54.30,
+    beats: [
+      { start: 51.00, end: 52.50, rows: [
+        buildWords(51.05, 52.32, [{ text: 'Bell' }, { text: 'had' }, { text: 'the' }, { text: 'patent.', s: 'muted' }])
+      ]},
+      { start: 52.55, end: 54.25, rows: [
+        buildWords(52.62, 53.90, [{ text: 'Edison', s: 'blue' }, { text: 'had' }, { text: 'the' }, { text: 'word.', s: 'b' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <div class="pm-layer" style="gap:28px;">
+          <!-- Bell: Soft Neutral Surface (zero border, zero dividing line) -->
+          <div id="s6-bell" style="width:680px;border-radius:42px;background:#F3F4F6;padding:42px 52px;display:flex;align-items:center;justify-content:space-between;opacity:0;will-change:transform,filter,opacity;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;color:#64748B;letter-spacing:0.1em;">BELL</span>
+              <span style="font-family:'Instrument Serif',serif;font-style:italic;font-size:74px;line-height:1;color:#334155;">The Patent</span>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:#94A3B8;">#174,465</span>
+          </div>
+
+          <!-- Edison: Sculptural Cobalt Focus Surface -->
+          <div id="s6-edison" style="width:680px;border-radius:42px;background:#2563EB;padding:48px 52px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 32px 64px -22px rgba(37,99,235,0.45);opacity:0;will-change:transform,opacity;">
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:19px;font-weight:600;color:#BFDBFE;letter-spacing:0.1em;">EDISON</span>
+              <span style="font-size:84px;font-weight:800;letter-spacing:-0.045em;line-height:0.96;color:#FFFFFF;">"Hello"</span>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600;color:#DBEAFE;">THE WORD</span>
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 50.90;
+      const bIn = easeOutExpo(norm(lt, 0.05, 0.65));
+      const eIn = easeOutBack(norm(lt, 1.62, 2.28));
+
+      const bEl = document.getElementById('s6-bell');
+      bEl.style.opacity = (bIn * lerp(1, 0.58, clamp(eIn))).toFixed(3);
+      bEl.style.transform = `translateY(${lerp(28, 0, bIn).toFixed(1)}px) scale(${lerp(1, 0.94, clamp(eIn)).toFixed(3)})`;
+      bEl.style.filter = `blur(${(clamp(eIn) * 1.4).toFixed(1)}px)`;
+
+      const eEl = document.getElementById('s6-edison');
+      eEl.style.opacity = clamp(eIn * 1.5).toFixed(3);
+      eEl.style.transform = `translateY(${lerp(42, 0, eIn).toFixed(1)}px) scale(${lerp(0.92, 1.02, eIn).toFixed(3)})`;
+    }
+  },
+
+  // 7. 54.30 - 61.15 | Pure Apple Keynote / Prompt-Motion Finale: "Hello." Rack-Focus on Spotless White (ZERO rings/lines!)
+  {
+    id: 's7', start: 54.30, end: 61.15,
+    beats: [
+      { start: 54.32, end: 57.95, rows: [
+        buildWords(54.35, 56.10, [{ text: 'The' }, { text: 'greeting' }, { text: 'you' }, { text: 'say' }]),
+        buildWords(56.15, 57.82, [{ text: "wasn't" }, { text: 'invented' }, { text: 'for' }, { text: 'the' }, { text: 'phone.' }])
+      ]},
+      { start: 58.08, end: 61.15, rows: [
+        buildWords(58.14, 59.85, [{ text: 'Just' }, { text: 'a' }, { text: 'shout', s: 'serif' }, { text: 'from' }, { text: 'a' }, { text: 'field' }]),
+        buildWords(59.95, 61.00, [{ text: 'that' }, { text: 'survived.', s: 'blue' }])
+      ]}
+    ],
+    html: () => `
+      <div class="art-stage">
+        <div class="pm-layer" style="gap:34px;">
+          <!-- Whisper-soft volumetric light wash (zero lines, zero rings) -->
+          <div style="position:absolute;width:620px;height:620px;border-radius:999px;background:radial-gradient(circle, rgba(37,99,235,0.065) 0%, rgba(255,255,255,0) 68%);pointer-events:none;"></div>
+
+          <div id="s7-word" style="position:relative;font-family:'Instrument Serif',serif;font-style:italic;font-size:228px;line-height:0.95;color:#0F1115;letter-spacing:-0.02em;will-change:transform,filter,opacity;">
+            Hello<span style="color:#2563EB;">.</span>
+          </div>
+
+          <div id="s7-tag" class="pm-pill" style="position:relative;background:#F1F5F9;color:#475569;padding:15px 34px;opacity:0;">
+            1500s — TODAY
+          </div>
+        </div>
+      </div>
+    `,
+    animate: (t) => {
+      const lt = t - 54.30;
+      const focus = easeOutExpo(norm(lt, 0.05, 1.15));
+      const tagIn = easeOutExpo(norm(lt, 2.2, 3.1));
+
+      const w = document.getElementById('s7-word');
+      w.style.opacity = focus.toFixed(3);
+      w.style.filter = `blur(${((1 - focus) * 14).toFixed(1)}px)`;
+      w.style.transform = `scale(${lerp(0.92, 1.04, clamp(lt / 6.8)).toFixed(3)})`;
+
+      const tag = document.getElementById('s7-tag');
+      tag.style.opacity = tagIn.toFixed(3);
+      tag.style.transform = `translateY(${lerp(18, 0, tagIn).toFixed(1)}px)`;
+    }
+  }
+];
+
+// ==================== INITIALIZE DOM ====================
+const root = document.getElementById('scenes-root');
+root.innerHTML = SCENES.map(s => `
+  <div id="scene-${s.id}" class="scene" style="opacity:0;">
+    ${s.html()}
+    <div class="cap-stage">
+      ${renderBeatsHTML(s.id, s.beats)}
+    </div>
+  </div>
+`).join('');
+SCENES.forEach(s => s.init && s.init());
+
+// ==================== DETERMINISTIC FRAME RENDERER ====================
+const TOTAL_DURATION = 61.15;
+window.renderFrame = function(t) {
+  document.getElementById('prog-fill').style.width = `${clamp(t / TOTAL_DURATION) * 100}%`;
+
+  const TRANS = 0.36;
+  for (const s of SCENES) {
+    const el = document.getElementById(`scene-${s.id}`);
+    const active = t >= s.start - 0.05 && t <= s.end + TRANS;
+    if (!active) {
+      el.style.opacity = '0';
+      continue;
+    }
+
+    let op = 1, sc = 1, blur = 0;
+    if (t < s.start + TRANS && s.start > 0) {
+      const p = easeOutExpo(norm(t, s.start, s.start + TRANS));
+      op = p;
+      sc = lerp(0.95, 1, p);
+      blur = lerp(10, 0, p);
+    }
+    if (t > s.end - 0.04 && s.id !== 's7') {
+      const p = easeInOutCubic(norm(t, s.end - 0.04, s.end + TRANS - 0.04));
+      op = 1 - p;
+      sc = lerp(1, 0.95, p);
+      blur = lerp(0, 10, p);
+    }
+
+    el.style.opacity = clamp(op).toFixed(3);
+    el.style.transform = `scale(${sc.toFixed(4)})`;
+    el.style.filter = blur > 0.1 ? `blur(${blur.toFixed(1)}px)` : 'none';
+
+    if (s.animate) s.animate(t);
+    animateBeats(t, s.id, s.beats);
+  }
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>
