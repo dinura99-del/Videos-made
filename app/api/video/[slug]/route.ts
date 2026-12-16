@@ -3,16 +3,10 @@ import path from 'path';
 import { Readable } from 'stream';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { ALLOWED_VIDEO_FILES } from '@/lib/video-catalog';
+
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const ALLOWED_VIDEOS: Record<string, string> = {
-  'airplane-blue-seats-4k': 'airplane-blue-seats-4k.mp4',
-  'qwerty-clean-4k': 'qwerty-clean-4k.mp4',
-  'hello-motion-4k': 'hello-motion-4k.mp4',
-  'traffic-lights-editorial-4k': 'traffic-lights-editorial-4k.mp4',
-  'insiderforce-voice-short': 'insiderforce-voice-short.mp4',
-};
 
 function toWebStream(nodeStream: fs.ReadStream): ReadableStream<Uint8Array> {
   return Readable.toWeb(nodeStream) as unknown as ReadableStream<Uint8Array>;
@@ -23,7 +17,7 @@ export async function GET(
   context: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await context.params;
-  const filename = ALLOWED_VIDEOS[slug];
+  const filename = ALLOWED_VIDEO_FILES[slug];
   if (!filename) {
     return NextResponse.json({ error: 'Video not found' }, { status: 404 });
   }

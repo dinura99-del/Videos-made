@@ -107,7 +107,6 @@
     font-weight: 500;
     color: #CBD5E1;
     display: inline-block;
-    will-change: transform, color, opacity;
   }
 
   /* ================= ACT 1: 3D CABIN SEAT MATRIX & BRAND LIVERY CARDS ================= */
@@ -1190,13 +1189,13 @@ function renderCaptions(scene, t) {
       const p = easeOutCubic(norm(t, w.at - 0.04, w.at + 0.14));
       if (w.s === 'blue') {
         el.style.color = rgbLerp([203, 213, 225], [37, 99, 235], p);
-        el.style.fontWeight = p > 0.35 ? '800' : '600';
+        el.style.fontWeight = '700';
       } else if (w.s === 'b') {
         el.style.color = rgbLerp([203, 213, 225], [15, 23, 42], p);
-        el.style.fontWeight = p > 0.35 ? '800' : '600';
+        el.style.fontWeight = '700';
       } else {
         el.style.color = rgbLerp([203, 213, 225], [15, 23, 42], p);
-        el.style.fontWeight = p > 0.35 ? '600' : '500';
+        el.style.fontWeight = '500';
       }
       el.style.transform = `translateY(${lerp(6, 0, p).toFixed(1)}px)`;
     });

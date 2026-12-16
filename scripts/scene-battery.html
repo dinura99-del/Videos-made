@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1080, height=1920, initial-scale=1.0" />
+<title>Battery 20–80% — Minimalist Editorial Motion Graphics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700;800&family=Caveat:wght@700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 1080px;
+    height: 1920px;
+    overflow: hidden;
+    background: #FFFFFF;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: #0F1115;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: geometricPrecision;
+  }
+
+  #stage {
+    position: relative;
+    width: 1080px;
+    height: 1920px;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  /* Whisper-thin top progress bar */
+  #prog-track {
+    position: absolute;
+    top: 56px;
+    left: 100px;
+    right: 100px;
+    height: 4px;
+    border-radius: 99px;
+    background: #F1F5F9;
+    overflow: hidden;
+    z-index: 20;
+  }
+  #prog-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 99px;
+    background: #2563EB;
+  }
+
+  /* Pure flat visual hero area: generous pure white breathing space */
+  #visual-zone {
+    position: absolute;
+    top: 148px;
+    left: 80px;
+    width: 920px;
+    height: 920px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .act {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sub-layer {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Shared clean editorial typography */
+  .hero-num {
+    font-size: 112px;
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: #0F1115;
+  }
+  .kicker {
+    font-size: 24px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748B;
+  }
+  .sub-label {
+    font-size: 30px;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    color: #64748B;
+  }
+  .mono-num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ========== ACT 1A: Minimalist Flat Battery ========== */
+  .bat-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 44px;
+  }
+  .bat-row {
+    display: flex;
+    align-items: center;
+  }
+  .bat-body {
+    width: 480px;
+    height: 230px;
+    border-radius: 44px;
+    border: 5px solid #0F1115;
+    padding: 16px;
+    background: #FFFFFF;
+    position: relative;
+    overflow: hidden;
+  }
+  .bat-fill {
+    height: 100%;
+    width: 75%;
+    border-radius: 26px;
+    background: #2563EB;
+  }
+  .bat-cap {
+    width: 22px;
+    height: 82px;
+    background: #0F1115;
+    border-radius: 0 12px 12px 0;
+    margin-left: 10px;
+  }
+  .health-strip {
+    width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .health-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 26px;
+    font-weight: 500;
+    color: #64748B;
+  }
+  .health-val {
+    font-size: 30px;
+    font-weight: 600;
+    color: #0F1115;
+    font-variant-numeric: tabular-nums;
+  }
+  .health-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 99px;
+    background: #F1F5F9;
+    overflow: hidden;
+  }
+  .health-bar {
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: #2563EB;
+  }
+
+  /* ========== ACT 1B: Minimalist Flat Peak vs Hold Curve ========== */
+  .chart-wrap {
+    width: 760px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .chart-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .chart-title {
+    font-size: 40px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #0F1115;
+  }
+  .chart-pill {
+    padding: 10px 22px;
+    border-radius: 99px;
+    background: #EFF6FF;
+    color: #2563EB;
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .chart-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 26px;
+    font-weight: 500;
+    color: #64748B;
+    padding-top: 8px;
+  }
+
+  /* ========== ACT 2A: Minimalist Semicircle Voltage Gauge ========== */
+  .gauge-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  .gauge-box {
+    position: relative;
+    width: 580px;
+    height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .gauge-center {
+    position: absolute;
+    bottom: 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .gauge-num {
+    font-size: 92px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    color: #0F1115;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+
+  /* ========== ACT 2B: Clean Battery Cell + Heat Waves ========== */
+  .cell-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+  }
+  .cell-stat-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-size: 32px;
+    font-weight: 500;
+    color: #0F1115;
+  }
+  .cell-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #CBD5E1;
+  }
+
+  /* ========== ACT 3: Minimalist Vertical Empty Battery ========== */
+  .vbat-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 34px;
+    position: relative;
+  }
+  .vbat-unit {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .vbat-cap {
+    width: 84px;
+    height: 20px;
+    background: #0F1115;
+    border-radius: 10px 10px 0 0;
+    margin-bottom: 10px;
+  }
+  .vbat-body {
+    width: 240px;
+    height: 410px;
+    border-radius: 44px;
+    border: 5px solid #0F1115;
+    padding: 16px;
+    background: #FFFFFF;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    position: relative;
+    z-index: 2;
+  }
+  .vbat-fill {
+    width: 100%;
+    height: 42%;
+    border-radius: 24px;
+    background: #2563EB;
+  }
+  .vbat-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 300px;
+    height: 460px;
+    margin-left: -150px;
+    margin-top: -216px;
+    border-radius: 62px;
+    border: 3px solid #2563EB;
+    opacity: 0;
+    z-index: 1;
+  }
+
+  /* ========== ACT 4: Single Clean 20% - 80% Range Bar ========== */
+  .range-wrap {
+    width: 780px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 36px;
+  }
+  .range-hero {
+    font-size: 96px;
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    color: #2563EB;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .range-track-area {
+    position: relative;
+    width: 100%;
+    padding-top: 74px;
+    padding-bottom: 52px;
+  }
+  .range-track {
+    position: relative;
+    width: 100%;
+    height: 24px;
+    border-radius: 99px;
+    background: #F1F5F9;
+  }
+  .range-active {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    left: 20%;
+    width: 60%;
+    border-radius: 99px;
+    background: #2563EB;
+  }
+  .range-edge {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 99px;
+    background: #CBD5E1;
+    opacity: 0;
+  }
+  .range-thumb {
+    position: absolute;
+    top: 50%;
+    width: 36px;
+    height: 36px;
+    margin-top: -18px;
+    margin-left: -18px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 4px solid #2563EB;
+  }
+  .range-pin {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 10px 22px;
+    border-radius: 99px;
+    background: #0F1115;
+    color: #FFFFFF;
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    opacity: 0;
+  }
+  .range-scale {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    font-size: 26px;
+    font-weight: 500;
+    color: #94A3B8;
+    font-variant-numeric: tabular-nums;
+  }
+  .range-edge-note {
+    font-size: 28px;
+    font-weight: 500;
+    color: #64748B;
+    min-height: 38px;
+    text-align: center;
+  }
+
+  /* ========== ACT 5 & 6: Ultra-Clean Flat Phone Settings Panel ========== */
+  .panel-wrap {
+    width: 720px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+  .panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 8px;
+  }
+  .panel-brand {
+    font-size: 38px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: #0F1115;
+  }
+  .panel-tag {
+    font-size: 22px;
+    font-weight: 600;
+    color: #2563EB;
+    background: #EFF6FF;
+    padding: 8px 20px;
+    border-radius: 99px;
+  }
+  .panel-card {
+    width: 100%;
+    border-radius: 32px;
+    border: 2px solid #E2E8F0;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+  .set-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 38px;
+    border-bottom: 1.5px solid #F1F5F9;
+    font-size: 32px;
+    font-weight: 500;
+    color: #0F1115;
+    background: #FFFFFF;
+  }
+  .set-row:last-child { border-bottom: none; }
+  .set-left {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+  }
+  .set-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: #F1F5F9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0F1115;
+    flex-shrink: 0;
+  }
+  .set-chev {
+    color: #CBD5E1;
+    font-size: 30px;
+    font-weight: 500;
+  }
+  .set-slider-row {
+    padding: 34px 38px;
+    background: #F8FAFC;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .set-slider-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+  }
+  .set-slider-title {
+    font-size: 30px;
+    font-weight: 500;
+    color: #0F1115;
+  }
+  .set-slider-val {
+    font-size: 40px;
+    font-weight: 600;
+    color: #2563EB;
+    font-variant-numeric: tabular-nums;
+  }
+  .ios-track {
+    position: relative;
+    width: 100%;
+    height: 12px;
+    border-radius: 99px;
+    background: #E2E8F0;
+  }
+  .ios-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 99px;
+    background: #2563EB;
+  }
+  .ios-knob {
+    position: absolute;
+    top: 50%;
+    left: 100%;
+    width: 40px;
+    height: 40px;
+    margin-top: -20px;
+    margin-left: -20px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    border: 4px solid #2563EB;
+  }
+  .toggle-track {
+    width: 92px;
+    height: 52px;
+    border-radius: 99px;
+    background: #CBD5E1;
+    padding: 5px;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .toggle-knob {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #FFFFFF;
+  }
+
+  /* Samsung options pill row */
+  .mode-pills {
+    display: flex;
+    gap: 14px;
+    padding: 0 38px 32px 38px;
+    background: #FFFFFF;
+  }
+  .mode-pill {
+    flex: 1;
+    text-align: center;
+    padding: 16px 12px;
+    border-radius: 16px;
+    border: 1.5px solid #E2E8F0;
+    font-size: 24px;
+    font-weight: 500;
+    color: #64748B;
+    background: #FFFFFF;
+    white-space: nowrap;
+  }
+
+  /* ========== ACT 7: YouTube Red Subscribe + Cursor Tap + Bell Ring ========== */
+  .sub-stage {
+    position: relative;
+    width: 640px;
+    height: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 58px;
+  }
+  .sub-pill-anchor {
+    position: relative;
+    width: 460px;
+    height: 124px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .sub-sparks {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 620px;
+    height: 280px;
+    margin-left: -310px;
+    margin-top: -140px;
+    pointer-events: none;
+    overflow: visible;
+  }
+  .sub-btn {
+    position: relative;
+    width: 452px;
+    height: 124px;
+    border-radius: 99px;
+    background: #FF0000;
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    font-size: 42px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    z-index: 2;
+  }
+  .sub-cursor {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 62px;
+    height: 62px;
+    z-index: 5;
+    pointer-events: none;
+    transform-origin: 8px 6px;
+  }
+
+  /* ========== 4K KINETIC TYPOGRAPHY STAGE (MATT LOUI COMPOUND-CAMERA STYLE) ========== */
+  #caption-canvas {
+    position: absolute;
+    top: 1100px;
+    left: 0;
+    width: 1080px;
+    height: 580px;
+    z-index: 30;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="prog-track"><div id="prog-fill"></div></div>
+
+  <div id="visual-zone">
+    <!-- ==================== ACT 1: 100% BATTERY -> PEAK VS HOLD ==================== -->
+    <div id="act1" class="act">
+      <!-- 1A: Single clean battery filling to 100% + Health line -->
+      <div id="a1-bat-layer" class="sub-layer">
+        <div class="bat-wrap">
+          <div id="a1-pct" class="hero-num">75%</div>
+          <div class="bat-row">
+            <div class="bat-body">
+              <div id="a1-fill" class="bat-fill"></div>
+            </div>
+            <div class="bat-cap"></div>
+          </div>
+          <div class="health-strip">
+            <div class="health-head">
+              <span>Battery Health</span>
+              <span id="a1-health-val" class="health-val">100%</span>
+            </div>
+            <div class="health-track">
+              <div id="a1-health-bar" class="health-bar"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B: Single clean Peak vs Staying at 100% curve -->
+      <div id="a1-chart-layer" class="sub-layer" style="opacity:0;">
+        <div class="chart-wrap">
+          <div class="chart-head">
+            <div id="a1-c-title" class="chart-title">Hitting 100%</div>
+            <div id="a1-c-pill" class="chart-pill">00:05</div>
+          </div>
+          <svg viewBox="0 0 760 320" width="760" height="320" style="overflow:visible;">
+            <line x1="20" y1="54" x2="740" y2="54" stroke="#E2E8F0" stroke-width="2" stroke-dasharray="8 8" />
+            <text x="20" y="38" fill="#2563EB" font-size="22" font-weight="600">100%</text>
+            <line x1="20" y1="274" x2="740" y2="274" stroke="#E2E8F0" stroke-width="2" />
+            <text x="20" y="306" fill="#94A3B8" font-size="20" font-weight="500">50%</text>
+
+            <!-- Brief peak curve -->
+            <path id="a1-peak-path" d="M 40 264 C 190 264, 290 54, 380 54 C 470 54, 570 264, 720 264"
+              fill="none" stroke="#2563EB" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="900" stroke-dashoffset="900" />
+            <!-- Staying at 100% flatline -->
+            <path id="a1-hold-path" d="M 40 264 C 140 264, 175 54, 235 54 L 710 54"
+              fill="none" stroke="#0F1115" stroke-width="8" stroke-linecap="round"
+              stroke-dasharray="900" stroke-dashoffset="900" opacity="0" />
+
+            <circle id="a1-dot" cx="40" cy="264" r="13" fill="#FFFFFF" stroke="#2563EB" stroke-width="6" />
+          </svg>
+          <div class="chart-foot">
+            <span id="a1-c-sub">Brief peak at full charge</span>
+            <span id="a1-c-status" style="color:#2563EB; font-weight:600;">Low wear</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 2: VOLTAGE GAUGE -> HEAT IN CELL ==================== -->
+    <div id="act2" class="act">
+      <!-- 2A: Clean Voltage Arc Gauge -->
+      <div id="a2-volt-layer" class="sub-layer">
+        <div class="gauge-wrap">
+          <div class="kicker">Lithium-Ion Cell Voltage</div>
+          <div class="gauge-box">
+            <svg viewBox="0 0 580 340" width="580" height="340">
+              <path d="M 70 290 A 220 220 0 0 1 510 290" fill="none" stroke="#F1F5F9" stroke-width="26" stroke-linecap="round" />
+              <path id="a2-arc" d="M 70 290 A 220 220 0 0 1 510 290" fill="none" stroke="#2563EB" stroke-width="26" stroke-linecap="round"
+                stroke-dasharray="0 700" />
+            </svg>
+            <div class="gauge-center">
+              <div id="a2-v-num" class="gauge-num">3.70V</div>
+              <div id="a2-v-tag" class="sub-label">Standard</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B: Single Clean Cell + Heat Waves -->
+      <div id="a2-heat-layer" class="sub-layer" style="opacity:0;">
+        <div class="cell-wrap">
+          <div class="kicker">Inside the Cell</div>
+          <svg viewBox="0 0 600 320" width="600" height="320">
+            <!-- Rising heat waves above battery -->
+            <g id="a2-heat-waves" opacity="0">
+              <path d="M 210 72 Q 196 46 210 20" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" />
+              <path d="M 290 66 Q 276 40 290 14" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" />
+              <path d="M 370 72 Q 356 46 370 20" fill="none" stroke="#2563EB" stroke-width="5" stroke-linecap="round" />
+            </g>
+            <!-- Clean flat battery cell outline -->
+            <rect x="60" y="102" width="460" height="196" rx="34" fill="#FFFFFF" stroke="#0F1115" stroke-width="5" />
+            <rect x="528" y="164" width="18" height="72" rx="8" fill="#0F1115" />
+            <!-- Soft inner tint -->
+            <rect x="78" y="120" width="424" height="160" rx="22" fill="#F8FAFC" />
+            <!-- Subtle center divider -->
+            <line x1="290" y1="132" x2="290" y2="268" stroke="#CBD5E1" stroke-width="2.5" stroke-dasharray="8 8" />
+            <!-- Clean minimal Li+ particles -->
+            <g id="a2-ions"></g>
+          </svg>
+          <div class="cell-stat-row">
+            <span id="a2-temp" class="mono-num" style="color:#2563EB; font-weight:600;">24°C</span>
+            <span class="cell-dot"></span>
+            <span id="a2-age-lbl" style="color:#64748B;">Chemical Aging</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 3: DRAINING TO 0% ==================== -->
+    <div id="act3" class="act">
+      <div class="vbat-wrap">
+        <div class="vbat-unit">
+          <div id="a3-ring" class="vbat-ring"></div>
+          <div class="vbat-cap"></div>
+          <div class="vbat-body">
+            <div id="a3-fill" class="vbat-fill"></div>
+          </div>
+        </div>
+        <div id="a3-pct" class="hero-num">35%</div>
+        <div id="a3-sub" class="sub-label">Deep Discharge</div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 4: 20% - 80% RANGE BAR ==================== -->
+    <div id="act4" class="act">
+      <div class="range-wrap">
+        <div class="kicker">Everyday Sweet Spot</div>
+        <div class="range-hero">20% – 80%</div>
+        <div class="range-track-area">
+          <div id="a4-pin" class="range-pin">52%</div>
+          <div class="range-track">
+            <div id="a4-edge-l" class="range-edge" style="left:0%; width:20%;"></div>
+            <div id="a4-edge-r" class="range-edge" style="left:80%; width:20%;"></div>
+            <div id="a4-active" class="range-active"></div>
+            <div id="a4-thumb-l" class="range-thumb" style="left:20%;"></div>
+            <div id="a4-thumb-r" class="range-thumb" style="left:80%;"></div>
+          </div>
+          <div class="range-scale">
+            <span id="a4-lbl-0">0%</span>
+            <span style="color:#2563EB; font-weight:600;">20%</span>
+            <span style="color:#2563EB; font-weight:600;">80%</span>
+            <span id="a4-lbl-100">100%</span>
+          </div>
+        </div>
+        <div id="a4-note" class="range-edge-note">Practical daily range</div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 5: IPHONE SETTINGS (15+ -> OLDER) ==================== -->
+    <div id="act5" class="act">
+      <!-- 5A: iPhone 15+ Charge Limit -->
+      <div id="a5-new-layer" class="sub-layer">
+        <div class="panel-wrap">
+          <div class="panel-header">
+            <div class="panel-brand">iPhone 15 or later</div>
+            <div class="panel-tag">iOS</div>
+          </div>
+          <div class="panel-card">
+            <div id="a5-r1" class="set-row">
+              <div class="set-left">
+                <div class="set-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </div>
+                <span>Settings</span>
+              </div>
+              <span class="set-chev">›</span>
+            </div>
+            <div id="a5-r2" class="set-row">
+              <div class="set-left">
+                <div class="set-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+                </div>
+                <span>Battery</span>
+              </div>
+              <span class="set-chev">›</span>
+            </div>
+            <div id="a5-r3" class="set-row">
+              <div class="set-left">
+                <div class="set-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <span>Charging</span>
+              </div>
+              <span class="set-chev">›</span>
+            </div>
+            <div class="set-slider-row">
+              <div class="set-slider-top">
+                <span class="set-slider-title">Charge Limit</span>
+                <span id="a5-lim-val" class="set-slider-val">100%</span>
+              </div>
+              <div class="ios-track">
+                <div id="a5-lim-fill" class="ios-fill"></div>
+                <div id="a5-lim-knob" class="ios-knob"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5B: Older iPhones Optimized Battery Charging -->
+      <div id="a5-old-layer" class="sub-layer" style="opacity:0;">
+        <div class="panel-wrap">
+          <div class="panel-header">
+            <div class="panel-brand">Older iPhones</div>
+            <div class="panel-tag">iOS</div>
+          </div>
+          <div class="panel-card">
+            <div class="set-row" style="padding: 40px 38px;">
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <span style="font-size:34px; font-weight:600; color:#0F1115;">Optimized Battery Charging</span>
+                <span style="font-size:24px; font-weight:500; color:#64748B;">Holds at 80% until you need it</span>
+              </div>
+              <div id="a5-sw" class="toggle-track">
+                <div id="a5-kn" class="toggle-knob"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 6: SAMSUNG GALAXY ==================== -->
+    <div id="act6" class="act">
+      <div class="panel-wrap">
+        <div class="panel-header">
+          <div class="panel-brand">Samsung Galaxy</div>
+          <div class="panel-tag">One UI</div>
+        </div>
+        <div class="panel-card">
+          <div id="a6-r1" class="set-row">
+            <div class="set-left">
+              <div class="set-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              </div>
+              <span>Settings</span>
+            </div>
+            <span class="set-chev">›</span>
+          </div>
+          <div id="a6-r2" class="set-row">
+            <div class="set-left">
+              <div class="set-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/></svg>
+              </div>
+              <span>Battery</span>
+            </div>
+            <span class="set-chev">›</span>
+          </div>
+          <div class="set-row" style="border-bottom:none; padding-bottom:22px;">
+            <div class="set-left">
+              <div class="set-icon" style="background:#EFF6FF; color:#2563EB;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <span style="font-weight:600;">Battery Protection</span>
+            </div>
+            <div id="a6-sw" class="toggle-track">
+              <div id="a6-kn" class="toggle-knob"></div>
+            </div>
+          </div>
+          <div class="mode-pills">
+            <div class="mode-pill">Basic</div>
+            <div class="mode-pill">Adaptive</div>
+            <div id="a6-max" class="mode-pill">Max · 80%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== ACT 7: HIDDEN SETTINGS -> SUBSCRIBE ==================== -->
+    <div id="act7" class="act">
+      <!-- 7A: Clean 3-row Hidden Settings card -->
+      <div id="a7-list-layer" class="sub-layer">
+        <div class="panel-wrap">
+          <div class="panel-header">
+            <div class="panel-brand">Hidden Settings</div>
+            <div class="panel-tag">3 of 3</div>
+          </div>
+          <div class="panel-card">
+            <div id="a7-r1" class="set-row">
+              <div class="set-left">
+                <div class="set-icon" style="background:#EFF6FF; color:#2563EB;">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <span>Battery Health</span>
+              </div>
+              <span style="font-size:24px; font-weight:600; color:#2563EB;">Done</span>
+            </div>
+            <div id="a7-r2" class="set-row" style="opacity:0.35;">
+              <div class="set-left">
+                <div class="set-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <span>Privacy Controls</span>
+              </div>
+              <div id="a7-sw2" class="toggle-track">
+                <div id="a7-kn2" class="toggle-knob"></div>
+              </div>
+            </div>
+            <div id="a7-r3" class="set-row" style="opacity:0.35;">
+              <div class="set-left">
+                <div class="set-icon">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </div>
+                <span>Performance</span>
+              </div>
+              <div id="a7-sw3" class="toggle-track">
+                <div id="a7-kn3" class="toggle-knob"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7B: Clean YouTube Red Subscribe Button + Cursor Tap + Bell Ring -->
+      <div id="a7-sub-layer" class="sub-layer" style="opacity:0;">
+        <div class="sub-stage">
+          <div class="sub-pill-anchor">
+            <!-- Symmetrical minimalist red radial spark burst -->
+            <svg id="a7-sparks" class="sub-sparks" viewBox="0 0 620 280" width="620" height="280">
+              <line class="spark-line" x1="310" y1="54"  x2="310" y2="28"  stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="310" y1="226" x2="310" y2="252" stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="66"  y1="140" x2="38"  y2="140" stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="554" y1="140" x2="582" y2="140" stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="128" y1="74"  x2="108" y2="54"  stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="492" y1="74"  x2="512" y2="54"  stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="128" y1="206" x2="108" y2="226" stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+              <line class="spark-line" x1="492" y1="206" x2="512" y2="226" stroke="#FF0000" stroke-width="5" stroke-linecap="round" />
+            </svg>
+
+            <div id="a7-sub-btn" class="sub-btn">
+              <!-- Play icon shown before click -->
+              <svg id="a7-play-ico" width="38" height="38" viewBox="0 0 24 24" fill="#FFFFFF">
+                <path d="M8 5.14v14l11-7-11-7z"/>
+              </svg>
+              <!-- Ringing Notification Bell shown after click -->
+              <svg id="a7-bell-ico" width="40" height="40" viewBox="0 0 28 28" fill="none" style="display:none; overflow:visible;">
+                <g id="a7-bell-body" style="transform-origin: 14px 6px;">
+                  <path d="M14 5a6.5 6.5 0 0 0-6.5 6.5c0 4.5-1.8 6.4-2.5 7.2h18c-.7-.8-2.5-2.7-2.5-7.2A6.5 6.5 0 0 0 14 5Z" fill="#FFFFFF"/>
+                  <path d="M11.6 21a2.6 2.6 0 0 0 4.8 0" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                </g>
+                <g id="a7-bell-waves" opacity="0" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round">
+                  <path d="M4.2 8.2a9 9 0 0 0-1.6 5.2"/>
+                  <path d="M23.8 8.2a9 9 0 0 1 1.6 5.2"/>
+                </g>
+              </svg>
+              <span id="a7-sub-txt">Subscribe</span>
+            </div>
+
+            <!-- Crisp minimalist pointer cursor -->
+            <svg id="a7-cursor" class="sub-cursor" viewBox="0 0 48 48" width="62" height="62" style="opacity:0;">
+              <path d="M10 6 L10 37 L18.5 29.2 L24.5 41 L29.5 38.4 L23.5 26.8 L35 26.8 Z"
+                fill="#0F1115" stroke="#FFFFFF" stroke-width="3.2" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="sub-label">More phone settings worth changing</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 4K KINETIC TYPOGRAPHY CAPTIONS (MATT LOUI STYLE) ==================== -->
+  <canvas id="caption-canvas" width="2160" height="1160"></canvas>
+</div>
+
+<script>
+// ==================== EASING & COLOR HELPERS ====================
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const prog = (t, s, e) => (e <= s ? (t >= s ? 1 : 0) : clamp((t - s) / (e - s)));
+const lerp = (a, b, p) => a + (b - a) * p;
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const easeOutQuart = (x) => 1 - Math.pow(1 - clamp(x), 4);
+const easeInOutCubic = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+
+const easeInOutSine = (x) => -(Math.cos(Math.PI * clamp(x)) - 1) / 2;
+const easeOutQuint = (x) => 1 - Math.pow(1 - clamp(x), 5);
+
+const C_MUTED = [184, 194, 208];
+const C_INK   = [15, 17, 21];
+const C_BLUE  = [37, 99, 235];
+const C_RED   = [230, 18, 18];
+const C_TRACK = [203, 213, 225];
+
+function lerpRGB(c1, c2, p) {
+  const k = clamp(p);
+  return `rgb(${Math.round(lerp(c1[0], c2[0], k))},${Math.round(lerp(c1[1], c2[1], k))},${Math.round(lerp(c1[2], c2[2], k))})`;
+}
+function lerpRGBA(c1, c2, p, alpha) {
+  const k = clamp(p);
+  return `rgba(${Math.round(lerp(c1[0], c2[0], k))},${Math.round(lerp(c1[1], c2[1], k))},${Math.round(lerp(c1[2], c2[2], k))},${clamp(alpha).toFixed(4)})`;
+}
+
+// ==================== BUILD MINIMAL LI+ IONS (6 clean dots) ====================
+const a2IonsGroup = document.getElementById('a2-ions');
+const ION_SEEDS = [
+  { x0: 365, y0: 158, x1: 152, y1: 158, ph: 0.4 },
+  { x0: 425, y0: 198, x1: 215, y1: 198, ph: 1.5 },
+  { x0: 375, y0: 240, x1: 162, y1: 240, ph: 2.6 },
+  { x0: 455, y0: 155, x1: 238, y1: 162, ph: 3.7 },
+  { x0: 455, y0: 242, x1: 238, y1: 236, ph: 4.8 },
+  { x0: 345, y0: 200, x1: 132, y1: 200, ph: 5.4 },
+];
+const ionEls = ION_SEEDS.map(() => {
+  const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  c.setAttribute('r', '11');
+  c.setAttribute('fill', '#2563EB');
+  a2IonsGroup.appendChild(c);
+  return c;
+});
+
+// ==================== 4K KINETIC TYPOGRAPHY ENGINE (Shgr6TkJTDI STYLE) ====================
+// Every single spoken word mapped 100% verbatim to exact 50ms audio speech bursts (0.05s - 58.65s).
+// Features Matt Loui's signature kinetic typography:
+//  - Dramatic scale hierarchy (compact Poppins Medium/SemiBold + HUGE Royal Blue / Red Hero words)
+//  - Playful tilted Caveat handwritten accent words with animated Royal Blue "^" caret underneath
+//  - Masked razor-clean slide-up / slide-side / spring-pop word reveals right on each spoken beat
+//  - Compound-clip virtual camera smoothly panning & zooming out as each lockup builds
+//
+// Row types:
+//   align: 'center' | 'left' | 'right'  (horizontal lockup stagger like "this / be can / challenging")
+//   dx: optional subtle horizontal stagger offset in 4K px (auto-clamped inside safe margins)
+//   gapTop: optional tight spacing override
+// Word props:
+//   w: text
+//   t: exact spoken start timestamp (sec)
+//   sz: 'sm' (76) | 'md' (94) | 'lg' (124) | 'xl' (166) | 'hero' (216) | 'hand' (128 Caveat tilted)
+//   c: 'ink' (#0F1115) | 'slate' (#475569) | 'blue' (#2563EB) | 'red' (#FF0000)
+//   anim: 'up' (masked slide-up) | 'pop' (spring scale) | 'right' (masked slide-right) | 'hand' (tilt pop + ^ caret)
+//   caret: true -> draws crisp animated Royal Blue "^" caret directly beneath a handwritten word
+//   ul: true -> draws crisp animated Royal Blue accent underline smoothly under the word
+//   super: true -> elevates word slightly above baseline like Matt Loui's "like ^" above "animating text"
+
+const CAPTIONS = [
+  // 1: "Charging to 100% can age"
+  { start: 0.00, end: 2.02, rows: [
+      { align: 'center', dx: -55, words: [
+        { w: 'Charging', t: 0.05, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'to', t: 0.55, sz: 'sm', c: 'slate', anim: 'up' }
+      ]},
+      { align: 'center', dx: 20, gapTop: 10, words: [
+        { w: '100%', t: 0.72, sz: 'hero', c: 'blue', anim: 'pop' },
+        { w: 'can', t: 1.50, sz: 'md', c: 'ink', anim: 'right' },
+        { w: 'age', t: 1.72, sz: 'lg', c: 'ink', anim: 'up' }
+      ]}
+    ]
+  },
+  // 2: "your phone battery faster." (handwritten "faster." + blue ^ caret!)
+  { start: 2.02, end: 3.92, rows: [
+      { align: 'center', dx: -40, words: [
+        { w: 'your', t: 2.05, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'phone', t: 2.25, sz: 'lg', c: 'ink', anim: 'up' }
+      ]},
+      { align: 'center', dx: 35, gapTop: 22, words: [
+        { w: 'battery', t: 2.58, sz: 'xl', c: 'ink', anim: 'up' },
+        { w: 'faster.', t: 3.12, sz: 'hand', c: 'blue', anim: 'hand', caret: true, super: true }
+      ]}
+    ]
+  },
+  // 3: "Here's what matters:"
+  { start: 4.10, end: 5.32, rows: [
+      { align: 'center', dx: -95, words: [
+        { w: "Here's", t: 4.15, sz: 'md', c: 'slate', anim: 'up' },
+        { w: 'what', t: 4.48, sz: 'md', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 25, gapTop: 12, words: [
+        { w: 'matters:', t: 4.72, sz: 'hero', c: 'blue', anim: 'pop', ul: true }
+      ]}
+    ]
+  },
+  // 4: "Not hitting 100%, but staying there." (Classic "but it's not..." hero lockup!)
+  { start: 5.38, end: 8.55, rows: [
+      { align: 'center', dx: -85, words: [
+        { w: 'Not', t: 5.45, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'hitting', t: 5.72, sz: 'md', c: 'ink', anim: 'up' },
+        { w: '100%,', t: 6.12, sz: 'lg', c: 'ink', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 15, gapTop: 14, words: [
+        { w: 'but', t: 7.30, sz: 'md', c: 'slate', anim: 'up' },
+        { w: 'staying', t: 7.58, sz: 'hero', c: 'blue', anim: 'pop' },
+        { w: 'there.', t: 8.05, sz: 'md', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 5: "At full charge, a lithium-ion battery"
+  { start: 8.78, end: 11.30, rows: [
+      { align: 'center', dx: -95, words: [
+        { w: 'At', t: 8.80, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'full', t: 9.02, sz: 'lg', c: 'ink', anim: 'up' },
+        { w: 'charge,', t: 9.28, sz: 'lg', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 20, gapTop: 18, words: [
+        { w: 'a', t: 9.72, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'lithium-ion', t: 9.90, sz: 'xl', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 140, gapTop: 14, words: [
+        { w: 'battery', t: 10.68, sz: 'lg', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 6: "sits at higher voltage."
+  { start: 11.30, end: 12.92, rows: [
+      { align: 'center', dx: -115, words: [
+        { w: 'sits', t: 11.35, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'at', t: 11.62, sz: 'sm', c: 'slate', anim: 'right' }
+      ]},
+      { align: 'center', dx: 10, gapTop: 14, words: [
+        { w: 'higher', t: 11.82, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'voltage.', t: 12.18, sz: 'xl', c: 'blue', anim: 'up', ul: true }
+      ]}
+    ]
+  },
+  // 7: "Staying there, especially in heat," (handwritten "heat," + blue ^ caret!)
+  { start: 13.05, end: 15.22, rows: [
+      { align: 'center', dx: -65, words: [
+        { w: 'Staying', t: 13.15, sz: 'lg', c: 'ink', anim: 'up' },
+        { w: 'there,', t: 13.60, sz: 'md', c: 'slate', anim: 'right' }
+      ]},
+      { align: 'center', dx: 25, gapTop: 26, words: [
+        { w: 'especially', t: 14.00, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'in', t: 14.58, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'heat,', t: 14.76, sz: 'hand', c: 'blue', anim: 'hand', caret: true, super: true }
+      ]}
+    ]
+  },
+  // 8: "speeds up chemical aging inside the cell."
+  { start: 15.32, end: 17.90, rows: [
+      { align: 'center', dx: -95, words: [
+        { w: 'speeds', t: 15.48, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'up', t: 15.80, sz: 'md', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 0, gapTop: 16, words: [
+        { w: 'chemical', t: 16.00, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'aging', t: 16.45, sz: 'xl', c: 'blue', anim: 'up' }
+      ]},
+      { align: 'center', dx: 95, gapTop: 18, words: [
+        { w: 'inside', t: 16.82, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'the', t: 17.22, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'cell.', t: 17.40, sz: 'md', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 9: "And repeatedly draining it to zero adds stress too."
+  { start: 18.15, end: 21.62, rows: [
+      { align: 'center', dx: -65, words: [
+        { w: 'And', t: 18.20, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'repeatedly', t: 18.42, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'draining', t: 19.05, sz: 'lg', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 15, gapTop: 14, words: [
+        { w: 'it', t: 19.48, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'to', t: 19.62, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'zero', t: 19.82, sz: 'hero', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 75, gapTop: 14, words: [
+        { w: 'adds', t: 20.32, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'stress', t: 20.66, sz: 'lg', c: 'blue', anim: 'pop', ul: true },
+        { w: 'too.', t: 21.05, sz: 'md', c: 'slate', anim: 'right' }
+      ]}
+    ]
+  },
+  // 10: "Aim for around 20 to 80% when practical."
+  { start: 21.80, end: 25.12, rows: [
+      { align: 'center', dx: -80, words: [
+        { w: 'Aim', t: 21.85, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'for', t: 22.12, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'around', t: 22.32, sz: 'md', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 0, gapTop: 10, words: [
+        { w: '20', t: 22.72, sz: 'hero', c: 'blue', anim: 'pop' },
+        { w: 'to', t: 23.08, sz: 'lg', c: 'blue', anim: 'up' },
+        { w: '80%', t: 23.25, sz: 'hero', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 85, gapTop: 14, words: [
+        { w: 'when', t: 24.10, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'practical.', t: 24.38, sz: 'md', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 11: "Don't obsess over every percentage." (handwritten "obsess" + blue ^ caret!)
+  { start: 25.20, end: 27.55, rows: [
+      { align: 'center', dx: -20, words: [
+        { w: "Don't", t: 25.25, sz: 'xl', c: 'ink', anim: 'up' },
+        { w: 'obsess', t: 25.60, sz: 'hand', c: 'blue', anim: 'hand', caret: true, super: true }
+      ]},
+      { align: 'center', dx: 40, gapTop: 26, words: [
+        { w: 'over', t: 26.05, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'every', t: 26.32, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'percentage.', t: 26.68, sz: 'lg', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 12: "Just avoid keeping it full or nearly empty for long periods."
+  { start: 27.60, end: 31.50, rows: [
+      { align: 'center', dx: -55, words: [
+        { w: 'Just', t: 27.65, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'avoid', t: 27.95, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'keeping', t: 28.32, sz: 'md', c: 'ink', anim: 'right' },
+        { w: 'it', t: 28.72, sz: 'sm', c: 'slate', anim: 'up' }
+      ]},
+      { align: 'center', dx: 15, gapTop: 14, words: [
+        { w: 'full', t: 28.90, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'or', t: 29.22, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'nearly', t: 29.40, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'empty', t: 29.78, sz: 'xl', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 95, gapTop: 16, words: [
+        { w: 'for', t: 30.18, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'long', t: 30.38, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'periods.', t: 30.68, sz: 'md', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 13: "On iPhone 15 or later, go to Settings,"
+  { start: 31.75, end: 34.62, rows: [
+      { align: 'center', dx: -30, words: [
+        { w: 'On', t: 31.80, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'iPhone', t: 31.98, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: '15', t: 32.42, sz: 'xl', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 45, gapTop: 18, words: [
+        { w: 'or', t: 32.85, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'later,', t: 33.05, sz: 'md', c: 'ink', anim: 'right' },
+        { w: 'go', t: 33.65, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'to', t: 33.85, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'Settings,', t: 34.05, sz: 'lg', c: 'ink', anim: 'up' }
+      ]}
+    ]
+  },
+  // 14: "Battery, then Charging, and set a charge limit."
+  { start: 34.72, end: 38.08, rows: [
+      { align: 'center', dx: -50, words: [
+        { w: 'Battery,', t: 34.80, sz: 'lg', c: 'ink', anim: 'up' },
+        { w: 'then', t: 35.60, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'Charging,', t: 35.92, sz: 'lg', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 20, gapTop: 18, words: [
+        { w: 'and', t: 36.65, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'set', t: 36.88, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'a', t: 37.08, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'charge', t: 37.22, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'limit.', t: 37.55, sz: 'xl', c: 'blue', anim: 'up', ul: true }
+      ]}
+    ]
+  },
+  // 15: "On older iPhones, enable Optimized Battery Charging."
+  { start: 38.30, end: 41.98, rows: [
+      { align: 'center', dx: -75, words: [
+        { w: 'On', t: 38.35, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'older', t: 38.55, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'iPhones,', t: 38.92, sz: 'lg', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 15, gapTop: 16, words: [
+        { w: 'enable', t: 39.65, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'Optimized', t: 40.10, sz: 'xl', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 70, gapTop: 14, words: [
+        { w: 'Battery', t: 40.78, sz: 'lg', c: 'blue', anim: 'up' },
+        { w: 'Charging.', t: 41.25, sz: 'lg', c: 'blue', anim: 'right', ul: true }
+      ]}
+    ]
+  },
+  // 16: "On supported Samsung Galaxy phones, open Settings,"
+  { start: 42.15, end: 45.50, rows: [
+      { align: 'center', dx: -60, words: [
+        { w: 'On', t: 42.20, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'supported', t: 42.38, sz: 'md', c: 'ink', anim: 'up' }
+      ]},
+      { align: 'center', dx: 10, gapTop: 14, words: [
+        { w: 'Samsung', t: 42.92, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'Galaxy', t: 43.45, sz: 'xl', c: 'blue', anim: 'right' }
+      ]},
+      { align: 'center', dx: 70, gapTop: 16, words: [
+        { w: 'phones,', t: 43.90, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'open', t: 44.50, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'Settings,', t: 44.92, sz: 'lg', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 17: "Battery, then Battery Protection."
+  { start: 45.60, end: 48.02, rows: [
+      { align: 'center', dx: -95, words: [
+        { w: 'Battery,', t: 45.70, sz: 'lg', c: 'ink', anim: 'up' },
+        { w: 'then', t: 46.50, sz: 'md', c: 'slate', anim: 'right' }
+      ]},
+      { align: 'center', dx: 10, gapTop: 16, words: [
+        { w: 'Battery', t: 46.78, sz: 'xl', c: 'blue', anim: 'pop' },
+        { w: 'Protection.', t: 47.20, sz: 'xl', c: 'blue', anim: 'up', ul: true }
+      ]}
+    ]
+  },
+  // 18: "And that's just one setting most people miss."
+  { start: 48.20, end: 50.82, rows: [
+      { align: 'center', dx: -65, words: [
+        { w: 'And', t: 48.25, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: "that's", t: 48.45, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'just', t: 48.75, sz: 'sm', c: 'slate', anim: 'up' }
+      ]},
+      { align: 'center', dx: 15, gapTop: 12, words: [
+        { w: 'one', t: 49.00, sz: 'hero', c: 'blue', anim: 'pop' },
+        { w: 'setting', t: 49.28, sz: 'xl', c: 'blue', anim: 'right' }
+      ]},
+      { align: 'center', dx: 70, gapTop: 16, words: [
+        { w: 'most', t: 49.75, sz: 'md', c: 'slate', anim: 'up' },
+        { w: 'people', t: 50.02, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'miss.', t: 50.35, sz: 'lg', c: 'ink', anim: 'pop' }
+      ]}
+    ]
+  },
+  // 19: "Other hidden settings can quietly affect" (handwritten "quietly" + blue ^ caret!)
+  { start: 51.05, end: 53.38, rows: [
+      { align: 'center', dx: -40, words: [
+        { w: 'Other', t: 51.10, sz: 'md', c: 'slate', anim: 'up' },
+        { w: 'hidden', t: 51.40, sz: 'xl', c: 'ink', anim: 'pop' },
+        { w: 'settings', t: 51.78, sz: 'lg', c: 'ink', anim: 'right' }
+      ]},
+      { align: 'center', dx: 35, gapTop: 26, words: [
+        { w: 'can', t: 52.35, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'quietly', t: 52.58, sz: 'hand', c: 'blue', anim: 'hand', caret: true, super: true },
+        { w: 'affect', t: 53.00, sz: 'lg', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 20: "your privacy and performance too."
+  { start: 53.40, end: 55.28, rows: [
+      { align: 'center', dx: -65, words: [
+        { w: 'your', t: 53.42, sz: 'md', c: 'slate', anim: 'up' },
+        { w: 'privacy', t: 53.62, sz: 'xl', c: 'blue', anim: 'pop' }
+      ]},
+      { align: 'center', dx: 25, gapTop: 16, words: [
+        { w: 'and', t: 54.15, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'performance', t: 54.30, sz: 'xl', c: 'blue', anim: 'pop', ul: true },
+        { w: 'too.', t: 54.82, sz: 'md', c: 'ink', anim: 'right' }
+      ]}
+    ]
+  },
+  // 21: "Subscribe, and I'll show you which ones are worth changing." (BIG Red Subscribe + kinetic lockup!)
+  { start: 55.52, end: 58.78, rows: [
+      { align: 'center', dx: -20, words: [
+        { w: 'Subscribe,', t: 55.60, sz: 'xl', c: 'red', anim: 'pop' },
+        { w: 'and', t: 56.35, sz: 'sm', c: 'slate', anim: 'right' },
+        { w: "I'll", t: 56.55, sz: 'md', c: 'ink', anim: 'up' }
+      ]},
+      { align: 'center', dx: 30, gapTop: 18, words: [
+        { w: 'show', t: 56.78, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'you', t: 57.02, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'which', t: 57.22, sz: 'md', c: 'slate', anim: 'right' },
+        { w: 'ones', t: 57.50, sz: 'md', c: 'ink', anim: 'up' }
+      ]},
+      { align: 'center', dx: 50, gapTop: 16, words: [
+        { w: 'are', t: 57.78, sz: 'sm', c: 'slate', anim: 'up' },
+        { w: 'worth', t: 57.95, sz: 'md', c: 'ink', anim: 'up' },
+        { w: 'changing.', t: 58.22, sz: 'xl', c: 'blue', anim: 'pop', ul: true }
+      ]}
+    ]
+  }
+];
+
+const capCanvas = document.getElementById('caption-canvas');
+const capCtx = capCanvas.getContext('2d');
+
+const easeOutExpo = (x) => (x >= 1 ? 1 : 1 - Math.pow(2, -10 * clamp(x)));
+const easeOutBack = (x, s = 1.35) => {
+  const k = clamp(x) - 1;
+  return 1 + (s + 1) * k * k * k + s * k * k;
+};
+
+const SZ_SPEC = {
+  sm:   { px: 82,  wt: 600, family: "'Poppins', 'Inter', sans-serif", gap: 34 },
+  md:   { px: 108, wt: 700, family: "'Poppins', 'Inter', sans-serif", gap: 38 },
+  lg:   { px: 138, wt: 700, family: "'Poppins', 'Inter', sans-serif", gap: 42 },
+  xl:   { px: 178, wt: 800, family: "'Poppins', 'Inter', sans-serif", gap: 46 },
+  hero: { px: 234, wt: 800, family: "'Poppins', 'Inter', sans-serif", gap: 50 },
+  hand: { px: 162, wt: 700, family: "'Caveat', cursive",                gap: 40 },
+};
+
+const COLOR_MAP = {
+  ink:   '#0F1115',
+  slate: '#475569',
+  blue:  '#2563EB',
+  red:   '#FF0000',
+};
+
+function setWordFont(ctx, szKey) {
+  const sp = SZ_SPEC[szKey] || SZ_SPEC.md;
+  ctx.font = `${sp.wt} ${sp.px}px ${sp.family}`;
+  return sp;
+}
+
+// Precompute collision-free, auto-measured 4K local coordinates ONLY after webfonts settle
+let LAYOUT_CACHE = new WeakMap();
+let CACHED_FONTS_KEY = '';
+function getFontsKey() {
+  if (!document.fonts) return 'ready';
+  let loadedCount = 0;
+  for (const f of document.fonts) {
+    if (f.status === 'loaded') loadedCount++;
+  }
+  return `${document.fonts.status}:${loadedCount}`;
+}
+
+function getCaptionLayout(item) {
+  const fKey = getFontsKey();
+  if (fKey !== CACHED_FONTS_KEY) {
+    LAYOUT_CACHE = new WeakMap();
+    CACHED_FONTS_KEY = fKey;
+  }
+  let cached = LAYOUT_CACHE.get(item);
+  if (cached) return cached;
+
+  const MAX_W = 1900; // Generous margins inside 2160px 4K canvas
+  const measuredRows = item.rows.map((row) => {
+    let totalW = 0;
+    let maxH = 0;
+    const boxes = row.words.map((wd, idx) => {
+      const sp = setWordFont(capCtx, wd.sz);
+      const w = capCtx.measureText(wd.w).width;
+      const h = sp.px;
+      if (h > maxH) maxH = h;
+      const gapAfter = idx < row.words.length - 1 ? sp.gap : 0;
+      totalW += w + gapAfter;
+      return { wd, sp, w, h, gapAfter };
+    });
+    return { row, boxes, totalW, maxH };
+  });
+
+  // Compute tight vertical stack centered around (0, 0) with zero descender collision
+  const rowHeights = measuredRows.map((r) => r.maxH * 1.04);
+  const rowGaps = measuredRows.map((r, idx) => (idx === 0 ? 0 : (r.row.gapTop ?? 18)));
+  let totalH = 0;
+  for (let i = 0; i < rowHeights.length; i++) {
+    totalH += rowHeights[i] + rowGaps[i];
+  }
+
+  let cursorY = -totalH * 0.5;
+  const flatWords = [];
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+
+  measuredRows.forEach((mr, ri) => {
+    cursorY += rowGaps[ri];
+    const baselineY = cursorY + rowHeights[ri] * 0.82;
+    const rowShiftX = mr.row.dx || 0;
+    let x = -mr.totalW * 0.5 + rowShiftX;
+
+    mr.boxes.forEach((b) => {
+      const superShift = b.wd.super ? -b.h * 0.28 : 0;
+      const cx = x + b.w * 0.5;
+      const by = baselineY + superShift;
+      const cy = by - b.h * 0.36;
+
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x + b.w);
+      minY = Math.min(minY, by - b.h);
+      maxY = Math.max(maxY, by + (b.wd.caret ? 58 : 26));
+
+      flatWords.push({
+        wd: b.wd,
+        sp: b.sp,
+        x,
+        cx,
+        by,
+        cy,
+        w: b.w,
+        h: b.h,
+      });
+      x += b.w + b.gapAfter;
+    });
+    cursorY += rowHeights[ri];
+  });
+
+  // Re-center whole composition geometrically around (0, 0)
+  const compCX = (minX + maxX) * 0.5;
+  const compCY = (minY + maxY) * 0.5;
+  flatWords.forEach((fw) => {
+    fw.x -= compCX;
+    fw.cx -= compCX;
+    fw.by -= compCY;
+    fw.cy -= compCY;
+  });
+
+  const rawW = Math.max(maxX - minX, 1);
+  const rawH = Math.max(maxY - minY, 1);
+  const finalFit = Math.min(1.0, MAX_W / rawW, 920 / rawH);
+
+  cached = { flatWords, fitScale: finalFit, compW: rawW * finalFit, compH: rawH * finalFit };
+  if (document.fonts && document.fonts.status === 'loaded') {
+    LAYOUT_CACHE.set(item, cached);
+  }
+  return cached;
+}
+
+function updateCaptions(t) {
+  const W = capCanvas.width;   // 2160 native 4K px
+  const H = capCanvas.height;  // 1160 native 4K px
+  capCtx.clearRect(0, 0, W, H);
+
+  const EXIT_DUR = 0.18;
+
+  for (let i = 0; i < CAPTIONS.length; i++) {
+    const item = CAPTIONS[i];
+    if (t < item.start || t > item.end) continue;
+
+    const layout = getCaptionLayout(item);
+    const words = layout.flatWords;
+    if (!words.length) continue;
+
+    // Smooth phrase exit (gentle lift + crisp fade right before next phrase)
+    const pOut = easeInOutSine(prog(t, item.end - EXIT_DUR, item.end));
+    const phraseAlpha = 1 - pOut;
+    if (phraseAlpha <= 0.002) continue;
+
+    // ===== COMPOUND-CLIP VIRTUAL CAMERA (Matt Loui Shgr6TkJTDI signature!) =====
+    // Smoothly tracks each newly spoken word & gently zooms out from 1.15x -> 0.99x
+    // so the full locked-up kinetic composition lands centered & framed.
+    let camX = words[0].cx * 0.42;
+    let camY = words[0].cy * 0.42;
+    let camZ = 1.15;
+    const totalWords = words.length;
+
+    for (let wi = 1; wi < totalWords; wi++) {
+      const fw = words[wi];
+      const stepP = easeOutQuart(prog(t, fw.wd.t - 0.05, fw.wd.t + 0.34));
+      if (stepP <= 0) continue;
+      // Blend camera gently toward this word while relaxing back toward composition center (0,0)
+      const progressRatio = wi / Math.max(totalWords - 1, 1);
+      const centerPull = 1 - progressRatio * 0.62;
+      const targetX = fw.cx * 0.34 * centerPull;
+      const targetY = fw.cy * 0.34 * centerPull;
+      const targetZ = lerp(1.13, 0.99, progressRatio);
+      camX = lerp(camX, targetX, stepP * 0.72);
+      camY = lerp(camY, targetY, stepP * 0.72);
+      camZ = lerp(camZ, targetZ, stepP * 0.78);
+    }
+
+    // Final settle pull toward exact center once last word has landed
+    const lastT = words[totalWords - 1].wd.t;
+    const settleP = easeInOutSine(prog(t, lastT + 0.08, lastT + 0.55));
+    camX = lerp(camX, 0, settleP * 0.78);
+    camY = lerp(camY, 0, settleP * 0.78);
+    camZ = lerp(camZ, 0.985, settleP * 0.65);
+
+    // Subtle organic breathing motion so compound clip never feels frozen
+    const age = t - item.start;
+    const microZoom = 1 + Math.sin(age * 1.4) * 0.007;
+    const exitLiftY = lerp(0, -34, pOut);
+    const exitScale = lerp(1, 0.96, pOut);
+
+    capCtx.save();
+    capCtx.translate(W * 0.5, H * 0.50 + exitLiftY);
+    const totalScale = layout.fitScale * camZ * microZoom * exitScale;
+    capCtx.scale(totalScale, totalScale);
+    capCtx.translate(-camX, -camY);
+
+    // Draw each spoken word at its exact kinetic lockup position
+    for (let wi = 0; wi < totalWords; wi++) {
+      const fw = words[wi];
+      const wd = fw.wd;
+      const startT = wd.t - 0.04;
+      if (t < startT) continue;
+
+      const anim = wd.anim || 'up';
+      const dur = anim === 'pop' ? 0.28 : anim === 'hand' ? 0.30 : 0.24;
+      const rawP = prog(t, startT, startT + dur);
+      const alphaP = easeOutCubic(prog(t, startT, startT + dur * 0.45));
+      const wordAlpha = alphaP * phraseAlpha;
+      if (wordAlpha <= 0.002) continue;
+
+      setWordFont(capCtx, wd.sz);
+      capCtx.textBaseline = 'alphabetic';
+      capCtx.textAlign = 'left';
+      capCtx.fillStyle = COLOR_MAP[wd.c] || COLOR_MAP.ink;
+
+      capCtx.save();
+      capCtx.globalAlpha = wordAlpha;
+
+      if (anim === 'up') {
+        // Razor-clean masked vertical slide-up (signature CapCut kinetic text reveal)
+        const p = easeOutExpo(rawP);
+        const slideY = lerp(fw.h * 0.72, 0, p);
+        capCtx.beginPath();
+        capCtx.rect(fw.x - 24, fw.by - fw.h * 1.15, fw.w + 48, fw.h * 1.48);
+        capCtx.clip();
+        capCtx.fillText(wd.w, fw.x, fw.by + slideY);
+      } else if (anim === 'right') {
+        // Masked crisp sideways slide-in locking neatly next to prior word
+        const p = easeOutExpo(rawP);
+        const slideX = lerp(-Math.min(fw.w * 0.45, 90), 0, p);
+        capCtx.beginPath();
+        capCtx.rect(fw.x - 16, fw.by - fw.h * 1.15, fw.w + 48, fw.h * 1.48);
+        capCtx.clip();
+        capCtx.fillText(wd.w, fw.x + slideX, fw.by);
+      } else if (anim === 'pop') {
+        // Hero spring-pop scale with subtle overshoot (0.76 -> 1.03 -> 1.0)
+        const sc = lerp(0.76, 1.0, easeOutBack(rawP, 1.45));
+        const liftY = lerp(22, 0, easeOutExpo(rawP));
+        capCtx.translate(fw.cx, fw.cy + liftY);
+        capCtx.scale(sc, sc);
+        capCtx.fillText(wd.w, -fw.w * 0.5, fw.by - fw.cy);
+      } else if (anim === 'hand') {
+        // Handwritten Caveat accent tilted playfully (-5.5deg) like Matt Loui's "like ^"
+        const sc = lerp(0.70, 1.0, easeOutBack(rawP, 1.55));
+        const rot = lerp(-0.20, -0.095, easeOutExpo(rawP));
+        capCtx.translate(fw.cx, fw.cy);
+        capCtx.rotate(rot);
+        capCtx.scale(sc, sc);
+        capCtx.fillText(wd.w, -fw.w * 0.5, fw.by - fw.cy);
+      }
+      capCtx.restore();
+
+      // Animated crisp Royal Blue "^" caret underneath handwritten accent words!
+      if (wd.caret) {
+        const cp = easeOutExpo(prog(t, startT + 0.08, startT + 0.34));
+        if (cp > 0.01) {
+          const caretCX = fw.cx - fw.w * 0.05;
+          const caretTopY = fw.by + (/[gjpqy]/.test(wd.w) ? 38 : 20);
+          const legW = 28;
+          const legH = 30;
+          capCtx.save();
+          capCtx.globalAlpha = wordAlpha;
+          capCtx.strokeStyle = COLOR_MAP[wd.c] || COLOR_MAP.blue;
+          capCtx.lineWidth = 10.5;
+          capCtx.lineCap = 'round';
+          capCtx.lineJoin = 'round';
+          capCtx.beginPath();
+          const p1 = clamp(cp * 2);
+          const p2 = clamp((cp - 0.5) * 2);
+          capCtx.moveTo(caretCX - legW, caretTopY + legH);
+          capCtx.lineTo(lerp(caretCX - legW, caretCX, p1), lerp(caretTopY + legH, caretTopY, p1));
+          if (p2 > 0) {
+            capCtx.lineTo(lerp(caretCX, caretCX + legW, p2), lerp(caretTopY, caretTopY + legH, p2));
+          }
+          capCtx.stroke();
+          capCtx.restore();
+        }
+      }
+
+      // Animated sleek Royal Blue accent underline under key hero conclusions
+      if (wd.ul) {
+        const up = easeOutExpo(prog(t, startT + 0.10, startT + 0.42));
+        if (up > 0.01) {
+          const ulY = fw.by + 26;
+          capCtx.save();
+          capCtx.globalAlpha = wordAlpha * 0.94;
+          capCtx.strokeStyle = COLOR_MAP[wd.c] || COLOR_MAP.blue;
+          capCtx.lineWidth = 11;
+          capCtx.lineCap = 'round';
+          capCtx.beginPath();
+          capCtx.moveTo(fw.x + 6, ulY);
+          capCtx.lineTo(fw.x + 6 + (fw.w - 12) * up, ulY);
+          capCtx.stroke();
+          capCtx.restore();
+        }
+      }
+    }
+
+    capCtx.restore();
+  }
+}
+
+// ==================== CLEAN 2D ACT TRANSITION ====================
+function setAct(el, t, s, e) {
+  const fIn = easeOutQuart(prog(t, s, s + 0.30));
+  const fOut = 1 - easeInOutCubic(prog(t, e - 0.24, e));
+  const op = (t >= s && t <= e) ? fIn * fOut : 0;
+  el.style.opacity = op.toFixed(3);
+  if (op > 0.001) {
+    const y = lerp(18, 0, fIn) + lerp(0, -14, 1 - fOut);
+    el.style.transform = `translateY(${y.toFixed(1)}px)`;
+  }
+  return op > 0.001;
+}
+
+function styleHighlightRow(el, activeP) {
+  const p = Math.sin(clamp(activeP) * Math.PI);
+  if (p > 0.01) {
+    el.style.background = lerpRGB([255, 255, 255], [239, 246, 255], p);
+    el.style.color = lerpRGB(C_INK, C_BLUE, p);
+  } else {
+    el.style.background = '#FFFFFF';
+    el.style.color = '#0F1115';
+  }
+}
+
+// ==================== DOM REFS ====================
+const progFill = document.getElementById('prog-fill');
+
+const act1 = document.getElementById('act1');
+const a1BatLayer = document.getElementById('a1-bat-layer');
+const a1ChartLayer = document.getElementById('a1-chart-layer');
+const a1Pct = document.getElementById('a1-pct');
+const a1Fill = document.getElementById('a1-fill');
+const a1HealthVal = document.getElementById('a1-health-val');
+const a1HealthBar = document.getElementById('a1-health-bar');
+const a1CTitle = document.getElementById('a1-c-title');
+const a1CPill = document.getElementById('a1-c-pill');
+const a1PeakPath = document.getElementById('a1-peak-path');
+const a1HoldPath = document.getElementById('a1-hold-path');
+const a1Dot = document.getElementById('a1-dot');
+const a1CSub = document.getElementById('a1-c-sub');
+const a1CStatus = document.getElementById('a1-c-status');
+
+const act2 = document.getElementById('act2');
+const a2VoltLayer = document.getElementById('a2-volt-layer');
+const a2HeatLayer = document.getElementById('a2-heat-layer');
+const a2Arc = document.getElementById('a2-arc');
+const a2VNum = document.getElementById('a2-v-num');
+const a2VTag = document.getElementById('a2-v-tag');
+const a2HeatWaves = document.getElementById('a2-heat-waves');
+const a2Temp = document.getElementById('a2-temp');
+const a2AgeLbl = document.getElementById('a2-age-lbl');
+
+const act3 = document.getElementById('act3');
+const a3Fill = document.getElementById('a3-fill');
+const a3Pct = document.getElementById('a3-pct');
+const a3Sub = document.getElementById('a3-sub');
+const a3Ring = document.getElementById('a3-ring');
+
+const act4 = document.getElementById('act4');
+const a4Active = document.getElementById('a4-active');
+const a4ThumbL = document.getElementById('a4-thumb-l');
+const a4ThumbR = document.getElementById('a4-thumb-r');
+const a4EdgeL = document.getElementById('a4-edge-l');
+const a4EdgeR = document.getElementById('a4-edge-r');
+const a4Pin = document.getElementById('a4-pin');
+const a4Lbl0 = document.getElementById('a4-lbl-0');
+const a4Lbl100 = document.getElementById('a4-lbl-100');
+const a4Note = document.getElementById('a4-note');
+
+const act5 = document.getElementById('act5');
+const a5NewLayer = document.getElementById('a5-new-layer');
+const a5OldLayer = document.getElementById('a5-old-layer');
+const a5R1 = document.getElementById('a5-r1');
+const a5R2 = document.getElementById('a5-r2');
+const a5R3 = document.getElementById('a5-r3');
+const a5LimVal = document.getElementById('a5-lim-val');
+const a5LimFill = document.getElementById('a5-lim-fill');
+const a5LimKnob = document.getElementById('a5-lim-knob');
+const a5Sw = document.getElementById('a5-sw');
+const a5Kn = document.getElementById('a5-kn');
+
+const act6 = document.getElementById('act6');
+const a6R1 = document.getElementById('a6-r1');
+const a6R2 = document.getElementById('a6-r2');
+const a6Sw = document.getElementById('a6-sw');
+const a6Kn = document.getElementById('a6-kn');
+const a6Max = document.getElementById('a6-max');
+
+const act7 = document.getElementById('act7');
+const a7ListLayer = document.getElementById('a7-list-layer');
+const a7SubLayer = document.getElementById('a7-sub-layer');
+const a7R2 = document.getElementById('a7-r2');
+const a7R3 = document.getElementById('a7-r3');
+const a7Sw2 = document.getElementById('a7-sw2');
+const a7Kn2 = document.getElementById('a7-kn2');
+const a7Sw3 = document.getElementById('a7-sw3');
+const a7Kn3 = document.getElementById('a7-kn3');
+const a7SubBtn = document.getElementById('a7-sub-btn');
+const a7Sparks = document.getElementById('a7-sparks');
+const a7PlayIco = document.getElementById('a7-play-ico');
+const a7BellIco = document.getElementById('a7-bell-ico');
+const a7BellBody = document.getElementById('a7-bell-body');
+const a7BellWaves = document.getElementById('a7-bell-waves');
+const a7SubTxt = document.getElementById('a7-sub-txt');
+const a7Cursor = document.getElementById('a7-cursor');
+
+// ==================== MASTER DETERMINISTIC 2D RENDERER ====================
+window.renderFrame = function renderFrame(t) {
+  const TOTAL = 58.85;
+  progFill.style.width = `${(clamp(t / TOTAL) * 100).toFixed(2)}%`;
+
+  // ---------- ACT 1 (0.00 - 8.70s) ----------
+  if (setAct(act1, t, 0.0, 8.70)) {
+    const swap = easeInOutCubic(prog(t, 3.85, 4.30));
+    a1BatLayer.style.opacity = (1 - swap).toFixed(3);
+    a1BatLayer.style.transform = `translateY(${(-14 * swap).toFixed(1)}px)`;
+
+    if (swap < 0.99) {
+      const chP = easeOutCubic(prog(t, 0.08, 1.55));
+      const pct = Math.round(lerp(74, 100, chP));
+      a1Pct.textContent = `${pct}%`;
+      a1Fill.style.width = `${lerp(74, 100, chP).toFixed(1)}%`;
+
+      const ageP = easeInOutCubic(prog(t, 1.80, 3.65));
+      const health = Math.round(lerp(100, 86, ageP));
+      a1HealthVal.textContent = `${health}%`;
+      a1HealthBar.style.width = `${health}%`;
+      a1HealthBar.style.background = lerpRGB(C_BLUE, C_INK, ageP);
+      a1Pct.style.color = ageP > 0.35 ? '#2563EB' : '#0F1115';
+    }
+
+    a1ChartLayer.style.opacity = swap.toFixed(3);
+    a1ChartLayer.style.transform = `translateY(${(14 * (1 - swap)).toFixed(1)}px)`;
+
+    if (swap > 0.01) {
+      const peakDraw = easeOutCubic(prog(t, 4.45, 6.70));
+      const holdP = easeInOutCubic(prog(t, 7.18, 7.55));
+      const holdDraw = easeOutCubic(prog(t, 7.22, 8.38));
+
+      a1PeakPath.style.strokeDashoffset = (900 * (1 - peakDraw)).toFixed(1);
+      a1PeakPath.style.opacity = (1 - holdP * 0.80).toFixed(3);
+      a1HoldPath.style.opacity = holdP.toFixed(3);
+      a1HoldPath.style.strokeDashoffset = (900 * (1 - holdDraw)).toFixed(1);
+
+      if (holdP < 0.5) {
+        a1CTitle.textContent = 'Hitting 100%';
+        a1CPill.textContent = '00:05';
+        a1CPill.style.background = '#EFF6FF';
+        a1CPill.style.color = '#2563EB';
+        a1CSub.textContent = 'Brief peak at full charge';
+        a1CStatus.textContent = 'Low wear';
+        a1CStatus.style.color = '#2563EB';
+        const pt = a1PeakPath.getPointAtLength(clamp(peakDraw) * a1PeakPath.getTotalLength());
+        a1Dot.setAttribute('cx', pt.x.toFixed(1));
+        a1Dot.setAttribute('cy', pt.y.toFixed(1));
+        a1Dot.setAttribute('stroke', '#2563EB');
+      } else {
+        a1CTitle.textContent = 'Staying at 100%';
+        const hrs = Math.min(6, Math.floor(lerp(1, 6.9, holdDraw)));
+        const mins = Math.floor(lerp(0, 59, (holdDraw * 3) % 1));
+        a1CPill.textContent = `0${hrs}:${String(mins).padStart(2, '0')}h`;
+        a1CPill.style.background = '#0F1115';
+        a1CPill.style.color = '#FFFFFF';
+        a1CSub.textContent = 'Held full for hours';
+        a1CStatus.textContent = 'Faster aging';
+        a1CStatus.style.color = '#0F1115';
+        const pt = a1HoldPath.getPointAtLength(clamp(holdDraw) * a1HoldPath.getTotalLength());
+        a1Dot.setAttribute('cx', pt.x.toFixed(1));
+        a1Dot.setAttribute('cy', pt.y.toFixed(1));
+        a1Dot.setAttribute('stroke', '#0F1115');
+      }
+    }
+  }
+
+  // ---------- ACT 2 (8.70 - 18.10s) ----------
+  if (setAct(act2, t, 8.70, 18.10)) {
+    const swap = easeInOutCubic(prog(t, 12.85, 13.30));
+    a2VoltLayer.style.opacity = (1 - swap).toFixed(3);
+    a2VoltLayer.style.transform = `translateY(${(-14 * swap).toFixed(1)}px)`;
+
+    if (swap < 0.99) {
+      const vp = easeOutCubic(prog(t, 9.0, 12.45));
+      const vVal = lerp(3.70, 4.35, vp);
+      a2VNum.textContent = `${vVal.toFixed(2)}V`;
+      a2VNum.style.color = vp > 0.65 ? '#2563EB' : '#0F1115';
+      a2VTag.textContent = vp > 0.65 ? 'Higher Voltage' : 'Standard';
+      // Semicircle arc length = PI * 220 ≈ 691
+      a2Arc.setAttribute('stroke-dasharray', `${lerp(140, 665, vp).toFixed(1)} 700`);
+    }
+
+    a2HeatLayer.style.opacity = swap.toFixed(3);
+    a2HeatLayer.style.transform = `translateY(${(14 * (1 - swap)).toFixed(1)}px)`;
+
+    if (swap > 0.01) {
+      const heatP = easeInOutCubic(prog(t, 13.50, 16.60));
+      const tempVal = Math.round(lerp(24, 39, heatP));
+      a2Temp.textContent = `${tempVal}°C`;
+      a2AgeLbl.textContent = heatP > 0.45 ? 'Faster Chemical Aging' : 'Heat Stress';
+      a2AgeLbl.style.color = heatP > 0.45 ? '#0F1115' : '#64748B';
+
+      a2HeatWaves.setAttribute('opacity', (heatP * 0.9).toFixed(3));
+      a2HeatWaves.setAttribute('transform', `translate(0, ${(-5 * Math.sin(t * 7)).toFixed(1)})`);
+
+      const moveP = easeInOutCubic(prog(t, 13.20, 15.60));
+      const vib = lerp(1.0, 5.0, heatP);
+      ION_SEEDS.forEach((s, i) => {
+        const ix = lerp(s.x0, s.x1, moveP) + Math.sin(t * (7 + i * 0.6) + s.ph) * vib;
+        const iy = lerp(s.y0, s.y1, moveP) + Math.cos(t * (8 + i * 0.5) + s.ph) * vib;
+        ionEls[i].setAttribute('cx', ix.toFixed(1));
+        ionEls[i].setAttribute('cy', iy.toFixed(1));
+        ionEls[i].setAttribute('fill', heatP > 0.55 && i % 2 === 0 ? '#0F1115' : '#2563EB');
+      });
+    }
+  }
+
+  // ---------- ACT 3 (18.10 - 21.75s) ----------
+  if (setAct(act3, t, 18.10, 21.75)) {
+    const dp = easeInOutCubic(prog(t, 18.30, 20.05));
+    const pct = Math.round(lerp(36, 0, dp));
+    a3Pct.textContent = `${pct}%`;
+    a3Fill.style.height = `${lerp(36, 0, dp).toFixed(1)}%`;
+    a3Fill.style.opacity = pct > 0 ? '1' : '0';
+
+    const hit = prog(t, 19.95, 21.05);
+    a3Pct.style.color = pct === 0 ? '#2563EB' : '#0F1115';
+    a3Sub.textContent = pct === 0 ? 'Extra Stress at 0%' : 'Draining Down';
+    a3Ring.style.opacity = (hit > 0 && hit < 1 ? (1 - hit) * 0.75 : 0).toFixed(3);
+    a3Ring.style.transform = `scale(${lerp(0.96, 1.18, easeOutCubic(hit)).toFixed(3)})`;
+  }
+
+  // ---------- ACT 4 (21.75 - 31.65s) ----------
+  if (setAct(act4, t, 21.75, 31.65)) {
+    const snap = easeOutQuart(prog(t, 22.05, 23.35));
+    const lPct = lerp(0, 20, snap);
+    const rPct = lerp(100, 80, snap);
+    a4Active.style.left = `${lPct.toFixed(2)}%`;
+    a4Active.style.width = `${(rPct - lPct).toFixed(2)}%`;
+    a4ThumbL.style.left = `${lPct.toFixed(2)}%`;
+    a4ThumbR.style.left = `${rPct.toFixed(2)}%`;
+
+    // Calm floating percentage pin during "Don't obsess over every percentage"
+    const pinIn = easeOutCubic(prog(t, 25.15, 25.55)) * (1 - easeOutCubic(prog(t, 27.55, 27.90)));
+    a4Pin.style.opacity = pinIn.toFixed(3);
+    if (pinIn > 0.01) {
+      const pos = clamp(50 + 20 * Math.sin((t - 25.15) * 1.6), 24, 76);
+      a4Pin.style.left = `${pos.toFixed(2)}%`;
+      a4Pin.textContent = `${Math.round(pos)}%`;
+    }
+
+    // Highlight extreme ends during "avoid keeping it full or nearly empty"
+    const edgeP = easeOutCubic(prog(t, 28.50, 29.15));
+    a4EdgeL.style.opacity = (edgeP * 0.65).toFixed(3);
+    a4EdgeR.style.opacity = (edgeP * 0.65).toFixed(3);
+    a4Lbl0.style.color = edgeP > 0.4 ? '#0F1115' : '#94A3B8';
+    a4Lbl100.style.color = edgeP > 0.4 ? '#0F1115' : '#94A3B8';
+
+    if (t >= 27.65) {
+      a4Note.textContent = 'Avoid sitting at 0% or 100% for long periods';
+    } else if (t >= 25.20) {
+      a4Note.textContent = 'No need to obsess over every percent';
+    } else {
+      a4Note.textContent = 'Practical everyday range';
+    }
+  }
+
+  // ---------- ACT 5: IPHONE (31.65 - 42.10s) ----------
+  if (setAct(act5, t, 31.65, 42.10)) {
+    const swap = easeInOutCubic(prog(t, 38.10, 38.55));
+    a5NewLayer.style.opacity = (1 - swap).toFixed(3);
+    a5NewLayer.style.transform = `translateY(${(-14 * swap).toFixed(1)}px)`;
+
+    if (swap < 0.99) {
+      styleHighlightRow(a5R1, prog(t, 33.95, 34.68));
+      styleHighlightRow(a5R2, prog(t, 34.78, 35.55));
+      styleHighlightRow(a5R3, prog(t, 35.85, 36.60));
+
+      const slP = easeOutCubic(prog(t, 36.85, 37.65));
+      const val = Math.round(lerp(100, 80, slP));
+      const trk = lerp(100, 25, slP);
+      a5LimVal.textContent = `${val}%`;
+      a5LimFill.style.width = `${trk.toFixed(1)}%`;
+      a5LimKnob.style.left = `${trk.toFixed(1)}%`;
+    }
+
+    a5OldLayer.style.opacity = swap.toFixed(3);
+    a5OldLayer.style.transform = `translateY(${(14 * (1 - swap)).toFixed(1)}px)`;
+    if (swap > 0.01) {
+      const swP = easeOutCubic(prog(t, 39.65, 40.30));
+      a5Sw.style.background = lerpRGB(C_TRACK, C_BLUE, swP);
+      a5Kn.style.transform = `translateX(${(swP * 40).toFixed(1)}px)`;
+    }
+  }
+
+  // ---------- ACT 6: SAMSUNG GALAXY (42.10 - 48.12s) ----------
+  if (setAct(act6, t, 42.10, 48.12)) {
+    styleHighlightRow(a6R1, prog(t, 44.85, 45.60));
+    styleHighlightRow(a6R2, prog(t, 45.68, 46.42));
+
+    const swP = easeOutCubic(prog(t, 46.70, 47.30));
+    a6Sw.style.background = lerpRGB(C_TRACK, C_BLUE, swP);
+    a6Kn.style.transform = `translateX(${(swP * 40).toFixed(1)}px)`;
+
+    if (swP > 0.45) {
+      a6Max.style.background = '#2563EB';
+      a6Max.style.borderColor = '#2563EB';
+      a6Max.style.color = '#FFFFFF';
+    } else {
+      a6Max.style.background = '#FFFFFF';
+      a6Max.style.borderColor = '#E2E8F0';
+      a6Max.style.color = '#64748B';
+    }
+  }
+
+  // ---------- ACT 7: HIDDEN SETTINGS -> SUBSCRIBE (48.12 - 58.85s) ----------
+  if (setAct(act7, t, 48.12, 59.50)) {
+    const swap = easeInOutCubic(prog(t, 55.20, 55.60));
+    a7ListLayer.style.opacity = (1 - swap).toFixed(3);
+    a7ListLayer.style.transform = `translateY(${(-14 * swap).toFixed(1)}px)`;
+
+    if (swap < 0.99) {
+      const p2 = easeOutCubic(prog(t, 53.50, 54.05));
+      a7R2.style.opacity = lerp(0.35, 1.0, p2).toFixed(3);
+      a7Sw2.style.background = lerpRGB(C_TRACK, C_BLUE, p2);
+      a7Kn2.style.transform = `translateX(${(p2 * 40).toFixed(1)}px)`;
+
+      const p3 = easeOutCubic(prog(t, 54.25, 54.80));
+      a7R3.style.opacity = lerp(0.35, 1.0, p3).toFixed(3);
+      a7Sw3.style.background = lerpRGB(C_TRACK, C_BLUE, p3);
+      a7Kn3.style.transform = `translateX(${(p3 * 40).toFixed(1)}px)`;
+    }
+
+    a7SubLayer.style.opacity = swap.toFixed(3);
+    a7SubLayer.style.transform = `translateY(${(14 * (1 - swap)).toFixed(1)}px)`;
+
+    if (swap > 0.01) {
+      // 1. Clean YouTube Red button springs in gently
+      const btnIn = easeOutQuint(prog(t, 55.20, 55.62));
+      // 2. Crisp pointer cursor glides in smoothly from bottom-right -> clicks at 55.88s -> exits cleanly
+      const curIn = easeOutQuart(prog(t, 55.34, 55.84));
+      const curOut = easeInOutCubic(prog(t, 56.18, 56.60));
+      const curTap = Math.sin(clamp(prog(t, 55.82, 56.08)) * Math.PI);
+      const curX = lerp(185, 68, curIn) + lerp(0, 70, curOut);
+      const curY = lerp(155, 22, curIn) + lerp(0, 65, curOut);
+      const curAlpha = clamp(prog(t, 55.32, 55.52)) * (1 - curOut);
+      a7Cursor.style.opacity = curAlpha.toFixed(3);
+      a7Cursor.style.transform = `translate(${curX.toFixed(1)}px, ${curY.toFixed(1)}px) scale(${(1 - 0.16 * curTap).toFixed(3)})`;
+
+      // 3. Red button compresses smoothly on tap and rebounds cleanly
+      const press = Math.sin(clamp(prog(t, 55.85, 56.10)) * Math.PI);
+      const rebound = Math.sin(clamp(prog(t, 56.05, 56.38)) * Math.PI) * 0.035;
+      const btnScale = lerp(0.90, 1.0, btnIn) * (1 - 0.065 * press + rebound);
+
+      const subbed = t >= 55.96;
+      const colorShift = easeInOutSine(prog(t, 55.92, 56.18));
+      a7SubBtn.style.background = lerpRGB([255, 0, 0], [220, 24, 24], colorShift);
+      a7SubBtn.style.transform = `scale(${btnScale.toFixed(4)})`;
+
+      a7PlayIco.style.display = subbed ? 'none' : 'block';
+      a7BellIco.style.display = subbed ? 'block' : 'none';
+      a7SubTxt.textContent = subbed ? 'Subscribed' : 'Subscribe';
+
+      // 4. Clean ringing notification bell after click
+      if (subbed) {
+        const dt = t - 55.96;
+        const swing = Math.sin(dt * 24) * Math.exp(-dt * 3.8) * 20;
+        a7BellBody.style.transform = `rotate(${swing.toFixed(2)}deg)`;
+        const waveOp = Math.sin(clamp(prog(t, 55.98, 56.95)) * Math.PI) * 0.9;
+        a7BellWaves.setAttribute('opacity', waveOp.toFixed(3));
+      }
+
+      // 5. Symmetrical minimalist red spark burst radiating cleanly from the pill
+      const sp = prog(t, 55.94, 56.58);
+      if (sp > 0 && sp < 1) {
+        const spEase = easeOutQuint(sp);
+        a7Sparks.style.opacity = ((1 - sp) * 0.9).toFixed(3);
+        a7Sparks.style.transform = `scale(${lerp(0.86, 1.12, spEase).toFixed(4)})`;
+      } else {
+        a7Sparks.style.opacity = '0';
+      }
+    }
+  }
+
+  updateCaptions(t);
+};
+
+window.renderFrame(0);
+</script>
+</body>
+</html>

@@ -62,7 +62,10 @@ async function main() {
         '-c:v', 'copy',
         '-c:a', 'aac',
         '-b:a', '192k',
+        '-ar', '48000',
+        '-ac', '2',
         '-movflags', '+faststart',
+        '-avoid_negative_ts', 'make_zero',
         '-shortest',
         OUT_MP4,
       ],
@@ -113,7 +116,10 @@ async function main() {
     Array.from({ length: CONCURRENCY }, async () => {
       const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 2 });
       await page.setContent(html, { waitUntil: 'networkidle' });
-      await page.evaluate(async () => { await document.fonts.ready; });
+      await page.evaluate(async () => {
+        await Promise.all([400, 500, 600, 700, 800, 900].map((w) => document.fonts.load(`${w} 48px Inter`)));
+        await document.fonts.ready;
+      });
       return page;
     })
   );
@@ -154,12 +160,18 @@ async function main() {
       '-framerate', String(FPS),
       '-i', path.join(segFramesDir, 'f_%05d.jpg'),
       '-c:v', 'libx264',
+      '-profile:v', 'high',
+      '-level:v', '5.1',
       '-preset', 'fast',
       '-crf', '21',
       '-g', '30',
       '-bf', '2',
       '-threads', '4',
       '-pix_fmt', 'yuv420p',
+      '-colorspace', 'bt709',
+      '-color_primaries', 'bt709',
+      '-color_trc', 'bt709',
+      '-color_range', 'tv',
       segOut,
     ],
     { stdio: 'inherit' }
